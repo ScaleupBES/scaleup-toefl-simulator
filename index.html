@@ -871,7 +871,6 @@
     };
 
     const AUDIO_SLOTS = [
-      const AUDIO_BASE = "";
       // Listening M1 (13)
       { id: "m1_item_1", label: "Listening M1 — Item 1", text: "Could you help me check my presentation slides before class?" },
       { id: "m1_item_2", label: "Listening M1 — Item 2", text: "Why did they move the economics study group?" },
@@ -915,6 +914,8 @@
       { id: "spk_int_3", label: "Speaking Interview Q3", text: "Tell me about a time when a group task or project did not go as planned, and how you handled it." },
       { id: "spk_int_4", label: "Speaking Interview Q4", text: "Some students prefer studying alone in quiet places, while others prefer studying with peers. Which approach works better overall, and why?" }
     ];
+
+    const AUDIO_BASE = ""; // Raíz del repo junto a index.html (cambia a "audio/" si usas carpeta)
 
     // ==============================
     // CONTENT DATA
@@ -1341,7 +1342,7 @@
         <div class="audio-info">
           <div class="audio-title">🎧 ${label}</div>
           <div class="audio-status" id="astat-${audioId}">
-            ${played ? "Played once (locked)" : hasCustom ? "Ready — Custom MP3/WAV loaded" : "Ready — Browser TTS fallback"}
+            ${played ? "Played once (locked)" : hasCustom ? "Ready — Custom MP3/WAV loaded" : "Ready — Repo MP3 (with TTS fallback)"}
           </div>
         </div>
         <button class="btn btn-turquoise btn-sm" id="abtn-${audioId}" ${played ? "disabled" : ""} onclick="playAudio('${audioId}')">
@@ -1351,36 +1352,58 @@
     }
 
     function playAudio(audioId) {
-  if (state.playedTracks[audioId]) return;
-  const slot = AUDIO_SLOTS.find(s => s.id === audioId);
-  const btn = document.getElementById(`abtn-${audioId}`);
-  const stat = document.getElementById(`astat-${audioId}`);
-  state.playedTracks[audioId] = true;
-  if (btn) { btn.disabled = true; btn.textContent = "Playing..."; }
+      if (!audioId || state.playedTracks[audioId]) return;
+      const slot = AUDIO_SLOTS.find(s => s.id === audioId);
+      const btn = document.getElementById(`abtn-${audioId}`);
+      const stat = document.getElementById(`astat-${audioId}`);
 
-  const finish = () => {
-    if (btn) btn.textContent = "✓ Played";
-    if (stat) stat.textContent = "Played once (locked)";
-  };
+      state.playedTracks[audioId] = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Playing...";
+      }
 
-  const repoAudioUrl = `${AUDIO_BASE}${audioId}.mp3`;
-  const src = state.customAudios[audioId] || repoAudioUrl;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (btn) btn.textContent = "✓ Played";
+        if (stat) stat.textContent = "Played once (locked)";
+      };
 
-  const audio = new Audio(src);
-  audio.onended = finish;
-  audio.onerror = () => {
-    if (!state.customAudios[audioId] && AUDIO_BASE !== "audio/") {
-      const retry = new Audio(`audio/${audioId}.mp3`);
-      retry.onended = finish;
-      retry.onerror = () => speakFallback(slot ? slot.text : "", finish);
-      retry.play().catch(() => speakFallback(slot ? slot.text : "", finish));
-    } else {
-      speakFallback(slot ? slot.text : "", finish);
+      const fallbackTTS = () => {
+        try {
+          if (typeof speakFallback === "function") {
+            speakFallback(slot ? slot.text : "", finish);
+          } else {
+            finish();
+          }
+        } catch (_) {
+          finish();
+        }
+      };
+
+      const base = typeof AUDIO_BASE === "string" ? AUDIO_BASE : "";
+      const customSrc = state.customAudios && state.customAudios[audioId];
+      const repoAudioUrl = `${base}${audioId}.mp3`;
+      const src = customSrc || repoAudioUrl;
+
+      const tryFolderRetry = () => {
+        if (!customSrc && base !== "audio/") {
+          const retry = new Audio(`audio/${audioId}.mp3`);
+          retry.onended = finish;
+          retry.onerror = fallbackTTS;
+          retry.play().catch(fallbackTTS);
+        } else {
+          fallbackTTS();
+        }
+      };
+
+      const audio = new Audio(src);
+      audio.onended = finish;
+      audio.onerror = tryFolderRetry;
+      audio.play().catch(tryFolderRetry);
     }
-  };
-  audio.play().catch(() => audio.onerror());
-}
-
 
     function speakFallback(text, cb) {
       if ("speechSynthesis" in window && text) {
@@ -1710,7 +1733,7 @@
       list.innerHTML = AUDIO_SLOTS.map(slot => {
         const loaded = !!state.customAudios[slot.id];
         return `<div class="audio-row">
-          <div><strong>${slot.label}</strong><div class="muted" style="font-size:11px;">${loaded ? "✓ Custom file loaded" : "Using TTS fallback"}</div></div>
+          <div><strong>${slot.label}</strong><div class="muted" style="font-size:11px;">${loaded ? "✓ Custom file loaded" : "Using repo MP3 / TTS fallback"}</div></div>
           <input type="file" accept="audio/mp3,audio/wav,audio/*" onchange="uploadAudio('${slot.id}', this)" />
           <button class="btn btn-outline btn-sm" onclick="unlockTrack('${slot.id}')">Unlock</button>
         </div>`;
@@ -1736,9 +1759,31 @@
       const btn = document.getElementById(`abtn-${slotId}`);
       const stat = document.getElementById(`astat-${slotId}`);
       if (btn) { btn.disabled = false; btn.textContent = "▶ Play Once"; }
-      if (stat) { stat.textContent = state.customAudios[slotId] ? "Ready — Custom MP3/WAV loaded" : "Ready — Browser TTS fallback"; }
+      if (stat) { stat.textContent = state.customAudios[slotId] ? "Ready — Custom MP3/WAV loaded" : "Ready — Repo MP3 (with TTS fallback)"; }
       showToast(`Unlocked ${slotId}`);
     }
+
+    // ==============================
+    // GLOBAL ERROR OVERLAY (DIAGNÓSTICO)
+    // ==============================
+    function showErrorBanner(title, detail) {
+      let banner = document.getElementById("debug-error-banner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "debug-error-banner";
+        banner.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#b42318;color:#fff;padding:12px 14px;border-radius:10px;font-size:12px;font-family:monospace;box-shadow:0 8px 24px rgba(0,0,0,0.35);white-space:pre-wrap;max-height:40vh;overflow:auto;";
+        document.body.appendChild(banner);
+      }
+      banner.textContent = title + "\n" + detail;
+    }
+
+    window.addEventListener("error", (e) => {
+      showErrorBanner("JS Error:", `${e.message}\nLine: ${e.lineno}, Col: ${e.colno}`);
+    });
+
+    window.addEventListener("unhandledrejection", (e) => {
+      showErrorBanner("Unhandled Promise Rejection:", String(e.reason));
+    });
   </script>
 </body>
 </html>
