@@ -871,6 +871,7 @@
     };
 
     const AUDIO_SLOTS = [
+      const AUDIO_BASE = "";
       // Listening M1 (13)
       { id: "m1_item_1", label: "Listening M1 — Item 1", text: "Could you help me check my presentation slides before class?" },
       { id: "m1_item_2", label: "Listening M1 — Item 2", text: "Why did they move the economics study group?" },
@@ -1350,27 +1351,36 @@
     }
 
     function playAudio(audioId) {
-      if (state.playedTracks[audioId]) return;
-      const slot = AUDIO_SLOTS.find(s => s.id === audioId);
-      const btn = document.getElementById(`abtn-${audioId}`);
-      const stat = document.getElementById(`astat-${audioId}`);
-      state.playedTracks[audioId] = true;
-      if (btn) { btn.disabled = true; btn.textContent = "Playing..."; }
+  if (state.playedTracks[audioId]) return;
+  const slot = AUDIO_SLOTS.find(s => s.id === audioId);
+  const btn = document.getElementById(`abtn-${audioId}`);
+  const stat = document.getElementById(`astat-${audioId}`);
+  state.playedTracks[audioId] = true;
+  if (btn) { btn.disabled = true; btn.textContent = "Playing..."; }
 
-      const finish = () => {
-        if (btn) btn.textContent = "✓ Played";
-        if (stat) stat.textContent = "Played once (locked)";
-      };
+  const finish = () => {
+    if (btn) btn.textContent = "✓ Played";
+    if (stat) stat.textContent = "Played once (locked)";
+  };
 
-      if (state.customAudios[audioId]) {
-        const audio = new Audio(state.customAudios[audioId]);
-        audio.onended = finish;
-        audio.onerror = () => { speakFallback(slot ? slot.text : "", finish); };
-        audio.play().catch(() => speakFallback(slot ? slot.text : "", finish));
-      } else {
-        speakFallback(slot ? slot.text : "", finish);
-      }
+  const repoAudioUrl = `${AUDIO_BASE}${audioId}.mp3`;
+  const src = state.customAudios[audioId] || repoAudioUrl;
+
+  const audio = new Audio(src);
+  audio.onended = finish;
+  audio.onerror = () => {
+    if (!state.customAudios[audioId] && AUDIO_BASE !== "audio/") {
+      const retry = new Audio(`audio/${audioId}.mp3`);
+      retry.onended = finish;
+      retry.onerror = () => speakFallback(slot ? slot.text : "", finish);
+      retry.play().catch(() => speakFallback(slot ? slot.text : "", finish));
+    } else {
+      speakFallback(slot ? slot.text : "", finish);
     }
+  };
+  audio.play().catch(() => audio.onerror());
+}
+
 
     function speakFallback(text, cb) {
       if ("speechSynthesis" in window && text) {
