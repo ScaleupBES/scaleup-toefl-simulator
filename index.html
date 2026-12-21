@@ -1,0 +1,1803 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEFL iBT 2026 Practice Simulator — Scaleup English School</title>
+  <style>
+    :root {
+      --navy: #14284B;
+      --navy-mid: #1F3A5F;
+      --gold: #C79A3B;
+      --gold-light: #f4e6c3;
+      --turquoise: #2A7F8E;
+      --turquoise-light: #e0f2f4;
+      --cream: #FDF6F1;
+      --white: #FFFFFF;
+      --text: #1b2430;
+      --muted: #5a6577;
+      --border: #d9dee7;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(20, 40, 75, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--white);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(20, 40, 75, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--gold);
+      color: var(--navy);
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .brand-text span {
+      font-size: 11px;
+      color: var(--gold-light);
+      display: block;
+    }
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .timer-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-pill.warning {
+      background: var(--danger);
+      border-color: #fecdca;
+      animation: pulse 1.2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.78; }
+    }
+    .progress-wrap {
+      width: 100%;
+      max-width: 1120px;
+      margin: 8px auto 0;
+      height: 5px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--gold);
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      border: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, opacity 0.15s ease;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-primary:hover:not(:disabled) { background: var(--navy-mid); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-gold:hover:not(:disabled) { background: #b78c31; }
+    .btn-turquoise { background: var(--turquoise); color: var(--white); }
+    .btn-turquoise:hover:not(:disabled) { background: #236c79; }
+    .btn-outline {
+      background: var(--white);
+      color: var(--navy);
+      border: 1.5px solid var(--border);
+    }
+    .btn-outline:hover:not(:disabled) { border-color: var(--navy); background: #f8fafc; }
+    .btn-ghost-light {
+      background: rgba(255,255,255,0.14);
+      color: var(--white);
+      border: 1px solid rgba(255,255,255,0.28);
+      padding: 7px 12px;
+      font-size: 13px;
+    }
+    .btn-ghost-light:hover { background: rgba(255,255,255,0.22); }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    /* Main Container */
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 1040px;
+      margin: 24px auto 48px;
+      padding: 0 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 65%, var(--turquoise) 100%);
+      color: var(--white);
+      border-radius: 18px;
+      padding: 32px 28px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(199, 154, 59, 0.25);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+      letter-spacing: 0.4px;
+    }
+    .hero h2 { font-size: 28px; margin-bottom: 8px; line-height: 1.2; }
+    .hero p { opacity: 0.92; max-width: 720px; font-size: 15px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .badge-navy { background: var(--navy); color: var(--white); }
+    .badge-gold { background: var(--gold-light); color: #7c5b16; border: 1px solid #e6cb8a; }
+    .badge-turq { background: var(--turquoise-light); color: #195661; border: 1px solid #b8e0e5; }
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid #abefc6; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdca; }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    label.field-label {
+      display: block;
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color 0.15s ease;
+    }
+    input[type="text"]:focus, textarea:focus, select:focus {
+      outline: none;
+      border-color: var(--turquoise);
+    }
+
+    /* Task blocks & questions */
+    .task-header {
+      border-left: 5px solid var(--gold);
+      padding-left: 14px;
+      margin-bottom: 16px;
+    }
+    .task-header h3 { color: var(--navy); font-size: 17px; }
+    .passage-box {
+      background: #f9f6f2;
+      border: 1px solid #e7dfd5;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 18px;
+      font-size: 15px;
+      line-height: 1.7;
+    }
+    .passage-box h4 {
+      color: var(--navy);
+      margin-bottom: 8px;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .blank-input {
+      width: 108px !important;
+      display: inline-block;
+      padding: 3px 8px !important;
+      margin: 0 2px;
+      border-radius: 6px !important;
+      font-weight: 600;
+      color: var(--navy) !important;
+      border-color: var(--turquoise) !important;
+      background: var(--white) !important;
+    }
+
+    .question-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 14px;
+      background: var(--white);
+    }
+    .question-stem {
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 10px;
+      font-size: 15px;
+    }
+    .option-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .option-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      font-size: 14px;
+    }
+    .option-item:hover { border-color: var(--turquoise); background: #f4fbfc; }
+    .option-item.selected {
+      border-color: var(--navy);
+      background: #eef3f9;
+      font-weight: 600;
+    }
+    .option-item input { margin-top: 3px; accent-color: var(--navy); }
+
+    /* Audio Player (No seek bar, 1-play rule) */
+    .audio-box {
+      background: var(--turquoise-light);
+      border: 1px solid #b8e0e5;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .audio-info { display: flex; flex-direction: column; gap: 2px; }
+    .audio-title { font-weight: 700; color: var(--navy); font-size: 14px; }
+    .audio-status { font-size: 12px; color: #195661; }
+
+    /* Build a sentence chips */
+    .sentence-zone {
+      min-height: 52px;
+      border: 2px dashed var(--turquoise);
+      background: #f5fbfc;
+      border-radius: 10px;
+      padding: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .chip-pool {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .chip {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--navy);
+      background: var(--white);
+      color: var(--navy);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .chip:hover { background: var(--navy); color: var(--white); }
+    .chip.placed {
+      background: var(--navy);
+      color: var(--white);
+      border-color: var(--navy);
+    }
+
+    /* Word counter */
+    .word-counter {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .wc-ok { color: var(--success); }
+    .wc-warn { color: #b54708; }
+
+    /* Speaking timer ring */
+    .speaking-timer {
+      background: var(--navy);
+      color: var(--white);
+      border-radius: 12px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .speaking-seconds {
+      font-size: 28px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+    }
+
+    /* Transition banner */
+    .routing-box {
+      text-align: center;
+      padding: 28px 20px;
+    }
+    .score-circle {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      background: var(--navy);
+      color: var(--gold);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+      border: 5px solid var(--gold);
+    }
+    .score-circle strong { font-size: 28px; line-height: 1; }
+    .score-circle span { font-size: 11px; color: var(--white); margin-top: 4px; }
+
+    /* Nav Footer */
+    .section-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* Modal / Audio Manager */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 40, 75, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white);
+      border-radius: 16px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 22px;
+      box-shadow: 0 20px 50px rgba(20, 40, 75, 0.32);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .audio-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #eef1f5;
+      font-size: 13px;
+    }
+    @media (max-width: 640px) {
+      .audio-row { grid-template-columns: 1fr; }
+    }
+
+    /* Tables */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      margin-top: 10px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      background: #f4f6fa;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .toast.show { display: block; }
+
+    /* Views */
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      padding: 18px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--white);
+    }
+
+    /* Print */
+    @media print {
+      .topbar, .section-nav, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      main { max-width: 100%; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; }
+      .view { display: none !important; }
+      #view-results { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navigation & Timer Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SE</div>
+        <div class="brand-text">
+          <h1>TOEFL iBT 2026 Practice Simulator</h1>
+          <span>Scaleup English School • @scaleup_englishschool</span>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div id="global-timer" class="timer-pill" style="display:none;">
+          <span>⏱</span><span id="timer-display">15:00</span>
+        </div>
+        <button class="btn btn-ghost-light no-print" onclick="openAudioManager()">🎧 Audio Manager</button>
+        <button class="btn btn-ghost-light no-print" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+    <div class="progress-wrap">
+      <div id="progress-bar" class="progress-bar"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- WELCOME VIEW -->
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <span class="hero-tag">B2 DIAGNOSTIC &amp; TRAINING • 2026 FORMAT</span>
+        <h2>Complete Offline-Friendly TOEFL iBT Simulator</h2>
+        <p>Original ETS-style practice across all four sections—Reading, Listening, Writing, and Speaking—with automatic adaptive routing (practice rule: ≥ 70% routes to Harder Module 2), single-play audio controls, live timers, and a teacher rubric dashboard.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">Student Setup</div>
+          <p class="muted" style="margin-bottom:14px;">Enter the student's name to personalize the score sheet and downloadable report.</p>
+          <label class="field-label" for="student-name">Student Name</label>
+          <input type="text" id="student-name" placeholder="e.g., Carlos Mendoza" />
+
+          <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold" onclick="startFullSimulator()">▶ Start Full Simulator</button>
+            <button class="btn btn-outline" onclick="openAudioManager()">🎧 Upload Audios (.mp3/.wav)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Simulator Rules</div>
+          <ul style="padding-left:18px; font-size:14px; color:var(--text); line-height:1.75;">
+            <li><strong>Zero external dependencies:</strong> Works smoothly offline in your browser.</li>
+            <li><strong>Single-play audio:</strong> Listening &amp; Speaking tracks lock after 1 play. Uploads play first; otherwise browser speechSynthesis is used.</li>
+            <li><strong>Adaptive routing (practice only):</strong> Score ≥ 70% on Module 1 to unlock Version B (Harder); below 70% routes to Version A (Easier). Teacher override included.</li>
+            <li><strong>Disclaimer:</strong> Original training material, not an official ETS product.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Practice Individual Section</div>
+        <p class="muted" style="margin-bottom:14px;">Jump directly into any module for focused 2-hour class training.</p>
+        <div class="grid-3">
+          <button class="btn btn-outline" onclick="startSection('reading1')">📖 Reading Mod 1 (15m)</button>
+          <button class="btn btn-outline" onclick="startSection('reading2A')">📖 Reading Mod 2A (15m)</button>
+          <button class="btn btn-outline" onclick="startSection('reading2B')">📖 Reading Mod 2B (15m)</button>
+          <button class="btn btn-outline" onclick="startSection('listening1')">🎧 Listening Mod 1 (15m)</button>
+          <button class="btn btn-outline" onclick="startSection('listening2A')">🎧 Listening Mod 2A (14m)</button>
+          <button class="btn btn-outline" onclick="startSection('listening2B')">🎧 Listening Mod 2B (14m)</button>
+          <button class="btn btn-outline" onclick="startSection('writing')">✍️ Writing (23m)</button>
+          <button class="btn btn-outline" onclick="startSection('speaking')">🎤 Speaking (8m)</button>
+          <button class="btn btn-turquoise" onclick="showResults()">📊 Results Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING MODULE 1 -->
+    <section id="view-reading1" class="view">
+      <div class="card">
+        <div class="section-title">
+          Reading Module 1 <span class="badge badge-navy">15 min • 22 Items</span>
+        </div>
+        <p class="muted">Complete all three tasks before continuing. After this module, the simulator routes you to Version A (Easier) or Version B (Harder).</p>
+      </div>
+      <div id="reading1-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Cancel</button>
+        <button class="btn btn-primary" onclick="finishReading1()">Submit Reading Module 1 →</button>
+      </div>
+    </section>
+
+    <!-- READING ROUTING TRANSITION -->
+    <section id="view-reading-route" class="view">
+      <div class="card routing-box">
+        <div class="score-circle">
+          <strong id="r1-route-pct">0%</strong>
+          <span id="r1-route-raw">0 / 22</span>
+        </div>
+        <h2 style="color:var(--navy); margin-bottom:8px;">Reading Module 1 Complete</h2>
+        <p id="r1-route-desc" class="muted" style="max-width:540px; margin:0 auto 20px;"></p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="r1-route-primary-btn">Continue to Module 2 →</button>
+          <button class="btn btn-outline" onclick="startSection('reading2A')">Override: Version A (Easier)</button>
+          <button class="btn btn-outline" onclick="startSection('reading2B')">Override: Version B (Harder)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- READING MODULE 2A -->
+    <section id="view-reading2A" class="view">
+      <div class="card">
+        <div class="section-title">
+          Reading Module 2A (Easier) <span class="badge badge-turq">15 min • 10 Items</span>
+        </div>
+        <p class="muted">B1–B2 level reinforcement across Complete the Words, Daily Life Reading, and Academic Reading.</p>
+      </div>
+      <div id="reading2A-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" onclick="finishReading2('A')">Submit Reading Module 2A →</button>
+      </div>
+    </section>
+
+    <!-- READING MODULE 2B -->
+    <section id="view-reading2B" class="view">
+      <div class="card">
+        <div class="section-title">
+          Reading Module 2B (Harder) <span class="badge badge-gold">15 min • 10 Items</span>
+        </div>
+        <p class="muted">B2–C1 level challenge across academic vocabulary, pragmatic nuance, and inference.</p>
+      </div>
+      <div id="reading2B-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" onclick="finishReading2('B')">Submit Reading Module 2B →</button>
+      </div>
+    </section>
+
+    <!-- LISTENING MODULE 1 -->
+    <section id="view-listening1" class="view">
+      <div class="card">
+        <div class="section-title">
+          Listening Module 1 <span class="badge badge-navy">15 min • 20 Items</span>
+        </div>
+        <p class="muted">Play each audio track <strong>once</strong>. Upload custom .mp3/.wav files in the Audio Manager, or use automatic browser speechSynthesis fallback.</p>
+      </div>
+      <div id="listening1-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Cancel</button>
+        <button class="btn btn-primary" onclick="finishListening1()">Submit Listening Module 1 →</button>
+      </div>
+    </section>
+
+    <!-- LISTENING ROUTING TRANSITION -->
+    <section id="view-listening-route" class="view">
+      <div class="card routing-box">
+        <div class="score-circle">
+          <strong id="l1-route-pct">0%</strong>
+          <span id="l1-route-raw">0 / 20</span>
+        </div>
+        <h2 style="color:var(--navy); margin-bottom:8px;">Listening Module 1 Complete</h2>
+        <p id="l1-route-desc" class="muted" style="max-width:540px; margin:0 auto 20px;"></p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" id="l1-route-primary-btn">Continue to Module 2 →</button>
+          <button class="btn btn-outline" onclick="startSection('listening2A')">Override: Version A (Easier)</button>
+          <button class="btn btn-outline" onclick="startSection('listening2B')">Override: Version B (Harder)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTENING MODULE 2A -->
+    <section id="view-listening2A" class="view">
+      <div class="card">
+        <div class="section-title">
+          Listening Module 2A (Easier) <span class="badge badge-turq">14 min • 12 Items</span>
+        </div>
+        <p class="muted">Single-play listening tracks calibrated for B1–B2 pacing.</p>
+      </div>
+      <div id="listening2A-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" onclick="finishListening2('A')">Submit Listening Module 2A →</button>
+      </div>
+    </section>
+
+    <!-- LISTENING MODULE 2B -->
+    <section id="view-listening2B" class="view">
+      <div class="card">
+        <div class="section-title">
+          Listening Module 2B (Harder) <span class="badge badge-gold">14 min • 12 Items</span>
+        </div>
+        <p class="muted">Single-play listening tracks calibrated for B2–C1 academic pacing.</p>
+      </div>
+      <div id="listening2B-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" onclick="finishListening2('B')">Submit Listening Module 2B →</button>
+      </div>
+    </section>
+
+    <!-- WRITING SECTION -->
+    <section id="view-writing" class="view">
+      <div class="card">
+        <div class="section-title">
+          Writing Section <span class="badge badge-navy">23 min • 3 Tasks</span>
+        </div>
+        <p class="muted">Complete Build a Sentence (10 items), Write an Email (7 min), and Write for an Academic Discussion (10 min).</p>
+      </div>
+      <div id="writing-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" onclick="finishWriting()">Submit Writing Section →</button>
+      </div>
+    </section>
+
+    <!-- SPEAKING SECTION -->
+    <section id="view-speaking" class="view">
+      <div class="card">
+        <div class="section-title">
+          Speaking Section <span class="badge badge-navy">8 min • 2 Tasks</span>
+        </div>
+        <p class="muted">Practice Listen and Repeat (7 sentences) and Take an Interview (4 questions, 45s each). Each audio track plays once.</p>
+      </div>
+      <div id="speaking-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" onclick="goHome()">Home</button>
+        <button class="btn btn-gold" onclick="showResults()">Finish &amp; View Results Dashboard →</button>
+      </div>
+    </section>
+
+    <!-- RESULTS & TEACHER FEEDBACK DASHBOARD -->
+    <section id="view-results" class="view">
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <span class="badge badge-gold">Scaleup English School • Score Report</span>
+            <h2 style="color:var(--navy); margin-top:6px;">TOEFL iBT 2026 Practice Results</h2>
+            <p class="muted">Student: <strong id="res-student-name">—</strong> • Date: <span id="res-date"></span></p>
+          </div>
+          <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn btn-primary btn-sm" onclick="window.print()">🖨 Print / Save PDF</button>
+            <button class="btn btn-turquoise btn-sm" onclick="downloadReport()">⬇ Download Report (.txt)</button>
+            <button class="btn btn-outline btn-sm" onclick="resetSimulator()">↺ New Attempt</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="results-summary-cards" class="grid-3" style="margin-bottom:20px;"></div>
+
+      <div class="card">
+        <div class="section-title">Section Breakdown &amp; Answer Check</div>
+        <div id="results-breakdown"></div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Teacher Rubric Notes (Writing &amp; Speaking)</div>
+        <div id="results-open-responses"></div>
+        <div style="margin-top:16px;">
+          <label class="field-label" for="teacher-notes">Instructor Feedback &amp; Next Steps</label>
+          <textarea id="teacher-notes" rows="4" placeholder="Add strengths, grammar patterns, pacing notes, and homework priorities..."></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- AUDIO MANAGER MODAL -->
+  <div id="audio-modal" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <div>
+          <h3 style="color:var(--navy); font-size:18px;">🎧 Audio Manager (38 Slots)</h3>
+          <p class="muted" style="font-size:12px;">Upload .mp3/.wav files to replace browser TTS fallback for any track.</p>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="closeAudioManager()">✕ Close</button>
+      </div>
+      <div id="audio-manager-list"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <footer>
+    <strong>Scaleup English School</strong> (@scaleup_englishschool) • Original B2 Diagnostic &amp; Training Material — Not an official ETS product.
+  </footer>
+
+  <script>
+    // ==============================
+    // STATE & AUDIO REGISTRY
+    // ==============================
+    const state = {
+      studentName: "",
+      fullFlow: false,
+      timerInterval: null,
+      secondsLeft: 0,
+      speakingInterval: null,
+      customAudios: {},   // id -> objectURL
+      playedTracks: {},   // id -> true
+      answers: {
+        reading1: { blanks: {}, mc: {} },
+        reading2A: { blanks: {}, mc: {} },
+        reading2B: { blanks: {}, mc: {} },
+        listening1: {},
+        listening2A: {},
+        listening2B: {},
+        writing: { sentences: {}, email: "", discussion: "" }
+      },
+      routes: { reading: null, listening: null }
+    };
+
+    const AUDIO_SLOTS = [
+      // Listening M1 (13)
+      { id: "m1_item_1", label: "Listening M1 — Item 1", text: "Could you help me check my presentation slides before class?" },
+      { id: "m1_item_2", label: "Listening M1 — Item 2", text: "Why did they move the economics study group?" },
+      { id: "m1_item_3", label: "Listening M1 — Item 3", text: "Did you remember to sign the attendance sheet?" },
+      { id: "m1_item_4", label: "Listening M1 — Item 4", text: "Where did you save the budget spreadsheet?" },
+      { id: "m1_item_5", label: "Listening M1 — Item 5", text: "Sorry I missed your call earlier this afternoon." },
+      { id: "m1_item_6", label: "Listening M1 — Item 6", text: "Do you know if the photography workshop has a fee?" },
+      { id: "m1_item_7", label: "Listening M1 — Item 7", text: "How should we get to the conference center on time?" },
+      { id: "m1_item_8", label: "Listening M1 — Item 8", text: "Weren't we supposed to email the draft to Professor Ruiz today?" },
+      { id: "m1_conv_1", label: "Listening M1 — Conversation 1", text: "Hi, do you have a minute? I'm hoping to count my summer internship at the regional clinic toward my health policy elective. It's possible, depending on your duties and the hours you logged. Have you checked the guidelines yet? Not completely. I wasn't sure if I needed departmental approval before filling out the form. You do. Start by talking with the internship coordinator in the health policy department. Once they approve the placement in writing, bring the form back here so we can review your credit plan." },
+      { id: "m1_conv_2", label: "Listening M1 — Conversation 2", text: "Did you see the size of the display board for tomorrow's poster session? Our charts are way too wide for it. I noticed that too. If we shrink them, the labels will be impossible to read from a few steps back. Right, and we don't have time to reprint the whole poster tonight. Let's format a clean one-page handout with the key tables and bring extra copies for the visitors and evaluators. That way they can still read the numbers clearly." },
+      { id: "m1_ann_1", label: "Listening M1 — Announcement 1", text: "Attention students: Due to road resurfacing along West Avenue this week, campus shuttle buses are following a slightly modified route and running every twenty minutes instead of every fifteen minutes during morning rush hour. Please allow extra travel time if you have early classes. You can check live shuttle locations on the campus transit app." },
+      { id: "m1_ann_2", label: "Listening M1 — Announcement 2", text: "Good afternoon, everyone. Next Thursday evening, the Career Center is hosting a panel with recent graduates working in environmental consulting, data analysis, and public media. They will share how they found entry-level roles and what skills employers value most. Space is limited, so please reserve a seat through the student portal by Wednesday at noon." },
+      { id: "m1_talk", label: "Listening M1 — Academic Talk", text: "In many growing cities, paved roads and dark rooftops absorb heat during the day and stay warm into the evening, making neighborhoods noticeably hotter than nearby rural areas. Urban planners often look to parks, street trees, and vegetated areas to ease this warmth. Plants help cool their surroundings by blocking direct sunlight and by releasing moisture through a process called transpiration, which lowers nearby air temperatures. However, the size and layout of green spaces matter. A small patch of grass between busy roads may cool only the immediate spot, whereas wider tree-lined corridors and connected parks tend to create a broader cooling effect. In dense neighborhoods where ground space is scarce, planners sometimes add rooftop gardens to buildings to gain extra greenery without taking up street space." },
+      // Listening M2A (7)
+      { id: "m2a_item_1", label: "Listening M2A — Item 1", text: "Could you share your notes from today's lecture with me?" },
+      { id: "m2a_item_2", label: "Listening M2A — Item 2", text: "Why did they move the study session to another room?" },
+      { id: "m2a_item_3", label: "Listening M2A — Item 3", text: "Did you remember to upload the practice quiz?" },
+      { id: "m2a_item_4", label: "Listening M2A — Item 4", text: "Where did you put the spare room key?" },
+      { id: "m2a_conv_1", label: "Listening M2A — Conversation 1", text: "Hi, do you have a few minutes? I am having trouble organizing my first lab report, and I wanted some guidance. Of course. Bring it over and tell me what part feels hardest right now. I am not sure how much background detail to include before the results. Let us start by reading the assignment rubric together so you see how each section is weighted. Once we map out the sections, drafting will feel much clearer." },
+      { id: "m2a_ann_1", label: "Listening M2A — Announcement 1", text: "Attention students: Starting tomorrow through Friday, the east entrance of the science building will be closed for ramp repairs. Please use the main entrance or the south ramp near the garden if you need step-free access. Normal entry through the east doors will reopen on Saturday morning." },
+      { id: "m2a_talk", label: "Listening M2A — Academic Talk", text: "When engineers design long bridges, they have to plan for strong winds as well as heavy traffic. Wind pushing against a wide bridge deck can create forces that twist or shake the structure. To prevent dangerous vibration, engineers test scale models in wind tunnels and run computer simulations to see how air flows around the bridge. Some designs also include small vents or openings in the deck so wind can pass through more smoothly rather than building up pressure. A bridge that is too stiff without proper airflow design can still face high stress during severe gusts." },
+      // Listening M2B (7)
+      { id: "m2b_item_1", label: "Listening M2B — Item 1", text: "Could you walk me through how to format the citations?" },
+      { id: "m2b_item_2", label: "Listening M2B — Item 2", text: "Why did they shift the panel to the main hall?" },
+      { id: "m2b_item_3", label: "Listening M2B — Item 3", text: "Did you remember to attach the revised table?" },
+      { id: "m2b_item_4", label: "Listening M2B — Item 4", text: "Where did you save the updated draft?" },
+      { id: "m2b_conv_1", label: "Listening M2B — Conversation 1", text: "Excuse me, Professor, do you have a moment? My research topic on urban transit feels too broad for a ten-page paper. That is very common at this stage. What angle are you leaning toward right now? I am interested in electric buses, but there is so much data on costs and policy. Try reviewing two or three recent studies to see where the debate is most specific, and narrow your focus to one city or one policy question before we outline." },
+      { id: "m2b_ann_1", label: "Listening M2B — Announcement 1", text: "Good afternoon, everyone. Because of electrical upgrades in the main library, the quiet reading room will close at six p.m. instead of nine p.m. this week. Students can still access online journals and digital reserves remotely through the library portal at any hour. Regular evening hours will return next Monday." },
+      { id: "m2b_talk", label: "Listening M2B — Academic Talk", text: "Coral reefs often face stress when ocean surface temperatures rise above normal levels for extended periods. Under heat stress, corals can expel the microscopic algae living inside their tissues, a process known as coral bleaching. Because these algae supply much of the coral's energy and give it vibrant color, bleaching leaves the coral pale and vulnerable. If water temperatures return to normal relatively quickly, some corals can recover by regaining algae, whereas prolonged heat increases the risk of tissue damage and mortality. Supporting local water quality—such as limiting excess nutrient runoff—can help reefs cope better when thermal stress subsides." },
+      // Speaking (11)
+      { id: "spk_rep_1", label: "Speaking Repeat 1", text: "The campus library opens early." },
+      { id: "spk_rep_2", label: "Speaking Repeat 2", text: "Please bring your student ID to registration." },
+      { id: "spk_rep_3", label: "Speaking Repeat 3", text: "Our study group meets in the quiet room tonight." },
+      { id: "spk_rep_4", label: "Speaking Repeat 4", text: "She submitted her research outline before the deadline on Friday morning." },
+      { id: "spk_rep_5", label: "Speaking Repeat 5", text: "Because the main hall was crowded, we moved the workshop to Room 204." },
+      { id: "spk_rep_6", label: "Speaking Repeat 6", text: "Students who review vocabulary daily usually feel calmer and more confident during longer reading exams." },
+      { id: "spk_rep_7", label: "Speaking Repeat 7", text: "Although the morning bus was delayed by heavy traffic, everyone arrived in time for the seminar." },
+      { id: "spk_int_1", label: "Speaking Interview Q1", text: "Hello and welcome. To start, could you tell me a little about yourself and what a typical weekday looks like for you?" },
+      { id: "spk_int_2", label: "Speaking Interview Q2", text: "What subject or class have you enjoyed most recently, and what makes it interesting to you?" },
+      { id: "spk_int_3", label: "Speaking Interview Q3", text: "Tell me about a time when a group task or project did not go as planned, and how you handled it." },
+      { id: "spk_int_4", label: "Speaking Interview Q4", text: "Some students prefer studying alone in quiet places, while others prefer studying with peers. Which approach works better overall, and why?" }
+    ];
+
+    const AUDIO_BASE = ""; // Raíz del repo junto a index.html (cambia a "audio/" si usas carpeta)
+
+    // ==============================
+    // CONTENT DATA
+    // ==============================
+    const READING_DATA = {
+      reading1: {
+        blanksTitle: "Task 1 — Complete the Words (Items 1–10)",
+        blanksParagraph: [
+          "Public libraries have changed dramatically over the past two decades. Rather than functioning solely as quiet storage spaces for printed books, many branches now operate as dynamic community centers. Visitors can attend digital literacy workshops, borrow laptops, or reserve meeting rooms for collaborative ",
+          { id: "r1_1", prefix: "pro", answer: "jects" },
+          ". Librarians also play a more active ",
+          { id: "r1_2", prefix: "ro", answer: "le" },
+          " in guiding researchers toward ",
+          { id: "r1_3", prefix: "rel", answer: "iable" },
+          " online sources. Despite tight municipal ",
+          { id: "r1_4", prefix: "bud", answer: "gets" },
+          ", these institutions remain ",
+          { id: "r1_5", prefix: "essen", answer: "tial" },
+          " because they provide equal ",
+          { id: "r1_6", prefix: "acc", answer: "ess" },
+          " to information regardless of income. As remote work and online ",
+          { id: "r1_7", prefix: "edu", answer: "cation" },
+          " continue to expand, demand for quiet study ",
+          { id: "r1_8", prefix: "spa", answer: "ces" },
+          " and stable internet connections has grown ",
+          { id: "r1_9", prefix: "ste", answer: "adily" },
+          ". In many neighborhoods, the local library is now viewed as a vital ",
+          { id: "r1_10", prefix: "res", answer: "ource" },
+          " for lifelong learning."
+        ],
+        dailyTitle: "Task 2 — Read in Daily Life (Items 11–16)",
+        dailyItems: [
+          {
+            passageTitle: "Text A — Campus Print Center Notice",
+            passage: "<strong>Notice:</strong> Starting Monday, October 12, the North Hall Print Center will open at 8:00 a.m. instead of 7:30 a.m. Color poster printing requires 24-hour advance submission through the student portal. Standard black-and-white documents can still be printed immediately using your student ID balance.",
+            questions: [
+              { id: "r1_11", stem: "11. What is the main change announced in the notice?", options: ["Student ID cards will stop working for printing.", "The print center will open 30 minutes later.", "Black-and-white printing now requires advance notice.", "The print center is moving to South Hall."], answer: 1 },
+              { id: "r1_12", stem: "12. What must a student do to print a color poster?", options: ["Pay with cash at the desk before 7:30 a.m.", "Ask a professor to sign a form.", "Submit the file online a day earlier.", "Bring their own poster paper."], answer: 2 },
+              { id: "r1_13", stem: "13. Which service remains available without advance submission?", options: ["Large color posters", "Regular black-and-white printing", "Weekend binding services", "Home delivery of documents"], answer: 1 }
+            ]
+          },
+          {
+            passageTitle: "Text B — Email from Coordinator",
+            passage: "<strong>Subject:</strong> Rescheduled Orientation Tour<br>Hi Jordan, Due to heavy rain forecast for Thursday afternoon, our outdoor campus walking tour has been moved to Friday at 10:00 a.m. Please meet inside the Student Union lobby near the information desk. If you have a class conflict on Friday, reply to this email before Wednesday evening so we can send you a self-guided map and video link. — Maya",
+            questions: [
+              { id: "r1_14", stem: "14. Why was the orientation tour rescheduled?", options: ["Maya is attending a conference.", "Bad weather is expected on Thursday.", "Too few students registered.", "The Student Union is closed for repairs."], answer: 1 },
+              { id: "r1_15", stem: "15. Where should students meet on Friday morning?", options: ["Outside the main library", "At the athletic center gate", "Inside the Student Union lobby", "At the campus café"], answer: 2 },
+              { id: "r1_16", stem: "16. What should Jordan do if unable to attend Friday's tour?", options: ["Call the information desk on Friday morning.", "Reply before Wednesday evening for an alternative.", "Wait for next semester's orientation.", "Download a refund form."], answer: 1 }
+            ]
+          }
+        ],
+        academicTitle: "Task 3 — Read an Academic Passage (Items 17–22)",
+        academicPassageTitle: "Urban Heat Islands and Green Spaces",
+        academicPassage: "Cities often record higher temperatures than nearby rural areas, a phenomenon known as the urban heat island effect. Dark asphalt roads, concrete buildings, and limited vegetation absorb solar radiation throughout the day and release it slowly at night. As global temperatures rise, extreme urban heat poses growing risks to public health and increases demand for air conditioning.<br><br>To reduce these effects, many urban planners invest in green infrastructure, including parks, street trees, and rooftop gardens. Plants cool the environment through two primary mechanisms: shading hard surfaces from direct sunlight and releasing water vapor through transpiration, which absorbs heat from the surrounding air. However, research shows that design matters. A single small lawn surrounded by wide highways provides only localized cooling, whereas connected tree-lined corridors allow cooler air to circulate across entire neighborhoods.",
+        academicQuestions: [
+          { id: "r1_17", stem: "17. What is the main topic of the passage?", options: ["Why rural farms are replacing modern cities", "How urban areas store heat and how greenery can reduce it", "The history of asphalt manufacturing", "Why air conditioning is banned in some cities"], answer: 1 },
+          { id: "r1_18", stem: "18. Why do dark roads and concrete buildings contribute to higher temperatures?", options: ["They reflect all sunlight into the sky.", "They absorb heat during the day and release it slowly at night.", "They prevent rain from ever reaching the ground.", "They produce electricity during summer."], answer: 1 },
+          { id: "r1_19", stem: "19. What are the two ways plants cool urban environments?", options: ["Producing wind and absorbing rainwater", "Shading surfaces and releasing water vapor", "Blocking traffic and storing carbon underground", "Reflecting sound waves and lowering humidity"], answer: 1 },
+          { id: "r1_20", stem: "20. In paragraph 2, the word \"localized\" is closest in meaning to:", options: ["expensive", "permanent", "limited to a small area", "difficult to measure"], answer: 2 },
+          { id: "r1_21", stem: "21. What does the author suggest about a single small lawn near wide highways?", options: ["It cools the entire city effectively.", "It is better than connected tree-lined streets.", "Its cooling impact is limited to the immediate area.", "It completely eliminates health risks."], answer: 2 },
+          { id: "r1_22", stem: "22. Which of the following can be inferred from the passage?", options: ["Planning layout is important when adding greenery to cities.", "Rooftop gardens increase electricity demand.", "Rural areas are always warmer at night than cities.", "Only deserts experience urban heat islands."], answer: 0 }
+        ]
+      },
+      reading2A: {
+        blanksTitle: "Task 1 — Complete the Words (Items 1–4)",
+        blanksParagraph: [
+          "Working in a small ",
+          { id: "r2a_1", prefix: "te", answer: "am" },
+          " requires clear communication. Every ",
+          { id: "r2a_2", prefix: "mem", answer: "ber" },
+          " should listen carefully before sharing ideas. When tasks are ",
+          { id: "r2a_3", prefix: "sha", answer: "red" },
+          " fairly, projects are finished on ",
+          { id: "r2a_4", prefix: "ti", answer: "me" },
+          "."
+        ],
+        dailyTitle: "Task 2 — Read in Daily Life (Items 5–7)",
+        dailyItems: [
+          {
+            passageTitle: "Text — Science Museum Notice",
+            passage: "<strong>Notice:</strong> The Science Museum is closed every Monday for cleaning. From Tuesday to Sunday, doors open from 9:30 a.m. to 5:30 p.m. Students receive a 20% discount when showing a valid school ID at the ticket counter.",
+            questions: [
+              { id: "r2a_5", stem: "5. When is the museum closed?", options: ["Every Tuesday", "Every Monday", "Every Sunday", "Every evening at 4:00 p.m."], answer: 1 },
+              { id: "r2a_6", stem: "6. How can students get a discount?", options: ["By arriving before 9:00 a.m.", "By showing a valid school ID", "By booking ten tickets", "By volunteering on Mondays"], answer: 1 },
+              { id: "r2a_7", stem: "7. How long is the museum open on Saturdays?", options: ["6 hours", "7 hours", "8 hours", "9 hours"], answer: 2 }
+            ]
+          }
+        ],
+        academicTitle: "Task 3 — Read an Academic Passage (Items 8–10)",
+        academicPassageTitle: "How Bridges Handle Wind",
+        academicPassage: "Long bridges must support heavy cars and trucks, but engineers also design them to handle strong wind. When wind pushes against a wide bridge deck, it can cause the bridge to shake or twist. To prevent this, engineers test small models in wind tunnels and run computer checks before building. Some bridges also have small openings so air can pass through smoothly instead of pushing too hard against the structure.",
+        academicQuestions: [
+          { id: "r2a_8", stem: "8. Why do engineers test bridge models in wind tunnels?", options: ["To paint them faster", "To study how wind affects the bridge", "To measure ticket prices", "To keep birds away"], answer: 1 },
+          { id: "r2a_9", stem: "9. What happens if wind pushes against a wide bridge deck without proper design?", options: ["It can shake or twist.", "It becomes lighter.", "It freezes immediately.", "It stops traffic automatically."], answer: 0 },
+          { id: "r2a_10", stem: "10. Why do some bridges include small openings?", options: ["To store tools", "To allow air to pass through smoothly", "To reduce construction taxes", "To grow plants inside the deck"], answer: 1 }
+        ]
+      },
+      reading2B: {
+        blanksTitle: "Task 1 — Complete the Words (Items 1–4)",
+        blanksParagraph: [
+          "Scientific claims must be supported by ",
+          { id: "r2b_1", prefix: "emp", answer: "irical" },
+          " evidence rather than personal opinion. Before publishing findings, researchers submit manuscripts to ",
+          { id: "r2b_2", prefix: "pe", answer: "er" },
+          " review so specialists can evaluate methodology and identify potential ",
+          { id: "r2b_3", prefix: "bi", answer: "as" },
+          ". This process strengthens the ",
+          { id: "r2b_4", prefix: "cred", answer: "ibility" },
+          " of published studies."
+        ],
+        dailyTitle: "Task 2 — Read in Daily Life (Items 5–7)",
+        dailyItems: [
+          {
+            passageTitle: "Text — University Grant Email",
+            passage: "<strong>Subject:</strong> Undergraduate Grant Application Update<br>Thank you for submitting your research proposal. While the review committee commended the originality of your topic, your budget section lacks itemized vendor quotes. Please upload an updated PDF with exact cost estimates by Friday at 4:00 p.m. Late or incomplete revisions will automatically roll over to the spring cycle.",
+            questions: [
+              { id: "r2b_5", stem: "5. What did the committee praise about the proposal?", options: ["Its detailed budget", "Its original topic", "Its early submission", "Its low total cost"], answer: 1 },
+              { id: "r2b_6", stem: "6. What problem must the applicant fix?", options: ["Missing professor signature", "Unverified vendor cost estimates", "Wrong font size", "Too many pages"], answer: 1 },
+              { id: "r2b_7", stem: "7. What happens if the revised file is submitted late?", options: ["The applicant is banned permanently.", "The grant amount doubles.", "Review moves to the spring cycle.", "The committee writes the budget."], answer: 2 }
+            ]
+          }
+        ],
+        academicTitle: "Task 3 — Read an Academic Passage (Items 8–10)",
+        academicPassageTitle: "Coral Bleaching and Recovery",
+        academicPassage: "Coral reefs support remarkable marine biodiversity, yet they remain highly sensitive to rising ocean temperatures. Corals rely on microscopic algae living inside their tissues to supply nutrients through photosynthesis and give reefs their vibrant color. When water remains unusually warm for extended periods, corals expel these algae—a stress response known as coral bleaching. While bleached corals are not immediately dead, they become weakened and vulnerable to disease. Recovery is possible if temperatures return to normal swiftly; however, prolonged thermal stress and poor local water quality greatly diminish a reef's capacity to regenerate.",
+        academicQuestions: [
+          { id: "r2b_8", stem: "8. What role do microscopic algae play inside coral tissues?", options: ["They cool the surrounding ocean water.", "They provide nutrients and color to the coral.", "They eat harmful predators.", "They harden the seafloor."], answer: 1 },
+          { id: "r2b_9", stem: "9. What triggers coral bleaching?", options: ["Heavy boat traffic alone", "Extended unusually warm water temperatures", "Excessive rainfall", "Total darkness"], answer: 1 },
+          { id: "r2b_10", stem: "10. What does the passage imply about recovery?", options: ["Corals can never recover after bleaching.", "Rapid cooling and good water quality improve recovery chances.", "Bleached corals immediately become stronger.", "Algae survive only in polluted water."], answer: 1 }
+        ]
+      }
+    };
+
+    const LISTENING_DATA = {
+      listening1: [
+        {
+          title: "Task 1 — Listen and Choose a Response (Items 1–8)",
+          items: [
+            { id: "l1_1", audio: "m1_item_1", stem: "1. Choose the best response:", options: ["Sure, send them over after lunch.", "Yes, I left my umbrella at home.", "The classroom is on the second floor.", "I bought a new notebook yesterday."], answer: 0 },
+            { id: "l1_2", audio: "m1_item_2", stem: "2. Choose the best response:", options: ["Yes, economics is my favorite snack.", "The original room is being repainted.", "I usually walk to campus.", "We started last September."], answer: 1 },
+            { id: "l1_3", audio: "m1_item_3", stem: "3. Choose the best response:", options: ["No, the sheet is made of paper.", "Yes, right after I walked in.", "I forgot my lunch money.", "It rains every October."], answer: 1 },
+            { id: "l1_4", audio: "m1_item_4", stem: "4. Choose the best response:", options: ["It's in the shared project folder.", "Yes, I saved some money.", "The budget takes ten minutes.", "He teaches on Tuesdays."], answer: 0 },
+            { id: "l1_5", audio: "m1_item_5", stem: "5. Choose the best response:", options: ["No problem—we can talk tomorrow.", "The phone is on the desk.", "I called the wrong restaurant.", "She missed the bus again."], answer: 0 },
+            { id: "l1_6", audio: "m1_item_6", stem: "6. Choose the best response:", options: ["Yes, my camera is black.", "It's free if you register this week.", "The gallery closed at noon.", "I enjoy taking notes."], answer: 1 },
+            { id: "l1_7", audio: "m1_item_7", stem: "7. Choose the best response:", options: ["The conference lasts three days.", "Let's take the subway to avoid traffic.", "Center Street is very quiet.", "I didn't wear a watch."], answer: 1 },
+            { id: "l1_8", audio: "m1_item_8", stem: "8. Choose the best response:", options: ["Yes, it's due by five o'clock.", "No, the email is written in blue.", "Professor Ruiz likes coffee.", "Today feels warmer than Friday."], answer: 0 }
+          ]
+        },
+        {
+          title: "Task 2 — Conversation 1: Internship Credit (Items 9–10)",
+          audio: "m1_conv_1",
+          items: [
+            { id: "l1_9", stem: "9. Why does the student visit the advisor?", options: ["To drop a health policy class", "To ask about earning elective credit for an internship", "To request a campus job", "To change her graduation date"], answer: 1 },
+            { id: "l1_10", stem: "10. What should the student do first?", options: ["Submit the form immediately", "Speak with the internship coordinator for written approval", "Retake a prerequisite exam", "Wait until next summer"], answer: 1 }
+          ]
+        },
+        {
+          title: "Task 2 — Conversation 2: Poster Session (Items 11–12)",
+          audio: "m1_conv_2",
+          items: [
+            { id: "l1_11", stem: "11. What problem do the speakers discover?", options: ["Their charts are too wide for the display board.", "They lost their USB drive.", "The poster session was canceled.", "The printer ran out of blue ink."], answer: 0 },
+            { id: "l1_12", stem: "12. How do they decide to solve the problem?", options: ["Cancel their presentation", "Buy a larger wooden board", "Create a one-page handout with the key tables", "Erase all numbers from the poster"], answer: 2 }
+          ]
+        },
+        {
+          title: "Task 2 — Announcement 1: Campus Shuttle (Items 13–14)",
+          audio: "m1_ann_1",
+          items: [
+            { id: "l1_13", stem: "13. Why is the shuttle schedule changing this week?", options: ["Driver shortages", "Road resurfacing on West Avenue", "A campus marathon", "Bus engine upgrades"], answer: 1 },
+            { id: "l1_14", stem: "14. How often will buses run during morning rush hour?", options: ["Every 10 minutes", "Every 15 minutes", "Every 20 minutes", "Every 30 minutes"], answer: 2 }
+          ]
+        },
+        {
+          title: "Task 2 — Announcement 2: Career Center Panel (Items 15–16)",
+          audio: "m1_ann_2",
+          items: [
+            { id: "l1_15", stem: "15. What will the guest speakers discuss?", options: ["How they landed entry-level roles and key skills", "How to apply for dorm housing", "Campus dining menu changes", "Parking permits for alumni"], answer: 0 },
+            { id: "l1_16", stem: "16. When is the reservation deadline?", options: ["Tuesday at 5:00 p.m.", "Wednesday at noon", "Thursday evening", "Friday morning"], answer: 1 }
+          ]
+        },
+        {
+          title: "Task 3 — Academic Talk: Urban Green Spaces (Items 17–20)",
+          audio: "m1_talk",
+          items: [
+            { id: "l1_17", stem: "17. What is the main purpose of the talk?", options: ["To describe how vegetation helps cool cities", "To compare rural farming methods", "To explain road construction costs", "To discourage rooftop gardening"], answer: 0 },
+            { id: "l1_18", stem: "18. What is transpiration?", options: ["The heating of asphalt at night", "The release of moisture by plants", "The movement of buses through parks", "The reflection of light off glass windows"], answer: 1 },
+            { id: "l1_19", stem: "19. What layout produces a broader cooling effect?", options: ["Isolated patches of grass", "Wider tree-lined corridors and connected parks", "Empty parking lots", "Single rooftop vents"], answer: 1 },
+            { id: "l1_20", stem: "20. Why do planners add rooftop gardens in dense neighborhoods?", options: ["Ground space is scarce.", "Trees cannot grow on soil.", "Roofs never receive sunlight.", "Street space must stay dark."], answer: 0 }
+          ]
+        }
+      ],
+      listening2A: [
+        {
+          title: "Task 1 — Short Responses (Items 1–4)",
+          items: [
+            { id: "l2a_1", audio: "m2a_item_1", stem: "1. Choose the best response:", options: ["Of course, I'll email them tonight.", "Yes, the lecture room is blue.", "I drank coffee this morning.", "It was raining yesterday."], answer: 0 },
+            { id: "l2a_2", audio: "m2a_item_2", stem: "2. Choose the best response:", options: ["The air conditioner stopped working.", "We studied biology last year.", "Yes, the door is heavy.", "I brought a dictionary."], answer: 0 },
+            { id: "l2a_3", audio: "m2a_item_3", stem: "3. Choose the best response:", options: ["Yes, I posted it before noon.", "The quiz has blue ink.", "No, my backpack is small.", "Tomorrow is Tuesday."], answer: 0 },
+            { id: "l2a_4", audio: "m2a_item_4", stem: "4. Choose the best response:", options: ["It's in the top kitchen drawer.", "Yes, the room is bright.", "The key is made of metal.", "He arrived late."], answer: 0 }
+          ]
+        },
+        {
+          title: "Task 2 — Conversation: Lab Report Help (Items 5–6)",
+          audio: "m2a_conv_1",
+          items: [
+            { id: "l2a_5", stem: "5. What does the student need help with?", options: ["Buying lab goggles", "Organizing a lab report", "Finding a partner", "Registering for chemistry"], answer: 1 },
+            { id: "l2a_6", stem: "6. What does the tutor suggest doing first?", options: ["Rewriting the conclusion", "Reading the assignment rubric together", "Skipping the background section", "Emailing the dean"], answer: 1 }
+          ]
+        },
+        {
+          title: "Task 2 — Announcement: East Entrance (Items 7–8)",
+          audio: "m2a_ann_1",
+          items: [
+            { id: "l2a_7", stem: "7. Why is the east entrance closed?", options: ["Holiday break", "Ramp repairs", "Fire drill", "Art exhibition"], answer: 1 },
+            { id: "l2a_8", stem: "8. When will normal entry reopen?", options: ["Thursday afternoon", "Friday night", "Saturday morning", "Next Tuesday"], answer: 2 }
+          ]
+        },
+        {
+          title: "Task 3 — Academic Talk: Bridges & Wind (Items 9–12)",
+          audio: "m2a_talk",
+          items: [
+            { id: "l2a_9", stem: "9. Besides heavy traffic, what must bridge engineers plan for?", options: ["Strong winds", "Loud music", "Desert dust", "High ticket prices"], answer: 0 },
+            { id: "l2a_10", stem: "10. How do engineers prevent dangerous vibration?", options: ["Testing scale models in wind tunnels", "Making bridges out of wood", "Removing all supports", "Closing bridges permanently"], answer: 0 },
+            { id: "l2a_11", stem: "11. Why are small vents added to some decks?", options: ["To drain fuel", "So wind passes through more smoothly", "To trap cold air", "To hold traffic cameras"], answer: 1 },
+            { id: "l2a_12", stem: "12. What happens to a stiff bridge without proper airflow design?", options: ["It faces high stress during severe gusts.", "It floats upward.", "It stays cool in summer.", "It needs no maintenance."], answer: 0 }
+          ]
+        }
+      ],
+      listening2B: [
+        {
+          title: "Task 1 — Short Responses (Items 1–4)",
+          items: [
+            { id: "l2b_1", audio: "m2b_item_1", stem: "1. Choose the best response:", options: ["Gladly—let's check the style guide together.", "Yes, the library sells snacks.", "I formatted my hard drive.", "Citations are usually loud."], answer: 0 },
+            { id: "l2b_2", audio: "m2b_item_2", stem: "2. Choose the best response:", options: ["Far more people registered than expected.", "The panel is painted green.", "I shifted my backpack.", "Yes, the hall has stairs."], answer: 0 },
+            { id: "l2b_3", audio: "m2b_item_3", stem: "3. Choose the best response:", options: ["Yes, I included it right before sending.", "The table is near the window.", "I forgot my umbrella.", "Revision takes three years."], answer: 0 },
+            { id: "l2b_4", audio: "m2b_item_4", stem: "4. Choose the best response:", options: ["I uploaded it to the shared drive.", "Yes, drafting is windy.", "The update costs five dollars.", "He left at noon."], answer: 0 }
+          ]
+        },
+        {
+          title: "Task 2 — Conversation: Narrowing Research (Items 5–6)",
+          audio: "m2b_conv_1",
+          items: [
+            { id: "l2b_5", stem: "5. Why is the student concerned about her paper topic?", options: ["It is too broad for ten pages.", "There is zero data available.", "She dislikes urban transit.", "The deadline was canceled."], answer: 0 },
+            { id: "l2b_6", stem: "6. What does the professor recommend?", options: ["Reviewing recent studies and focusing on one city or policy question", "Changing to biology", "Writing thirty pages instead", "Ignoring cost data"], answer: 0 }
+          ]
+        },
+        {
+          title: "Task 2 — Announcement: Library Hours (Items 7–8)",
+          audio: "m2b_ann_1",
+          items: [
+            { id: "l2b_7", stem: "7. Why will the quiet reading room close early?", options: ["Electrical upgrades", "Book sale", "Snowstorm", "Staff vacation"], answer: 0 },
+            { id: "l2b_8", stem: "8. How can students still access journals at night?", options: ["Remotely via the library portal", "By knocking on the side door", "By emailing the mayor", "They cannot access them"], answer: 0 }
+          ]
+        },
+        {
+          title: "Task 3 — Academic Talk: Coral Bleaching (Items 9–12)",
+          audio: "m2b_talk",
+          items: [
+            { id: "l2b_9", stem: "9. What causes corals to expel microscopic algae?", options: ["Extended unusually warm ocean temperatures", "Cold winter rain", "Excessive moonlight", "Deep-sea earthquakes"], answer: 0 },
+            { id: "l2b_10", stem: "10. What do the algae supply to corals?", options: ["Energy and vibrant color", "Hard rock layers", "Salt water", "Predator protection"], answer: 0 },
+            { id: "l2b_11", stem: "11. What happens during prolonged heat stress?", options: ["Increased risk of tissue damage and mortality", "Immediate growth of new reefs", "Permanent cooling", "Zero impact on color"], answer: 0 },
+            { id: "l2b_12", stem: "12. How can local water quality support reefs?", options: ["By limiting excess nutrient runoff", "By blocking all sunlight", "By increasing boat anchors", "By adding salt"], answer: 0 }
+          ]
+        }
+      ]
+    };
+
+    const WRITING_SENTENCES = [
+      { id: "ws_1", chips: ["the", "meeting", "moved", "was", "to", "Friday"], answer: "the meeting was moved to Friday" },
+      { id: "ws_2", chips: ["submitted", "she", "early", "report", "her"], answer: "she submitted her report early" },
+      { id: "ws_3", chips: ["library", "closes", "the", "at", "nine", "tonight"], answer: "the library closes at nine tonight" },
+      { id: "ws_4", chips: ["we", "need", "data", "more", "confirm", "to", "this"], answer: "we need more data to confirm this" },
+      { id: "ws_5", chips: ["students", "register", "must", "online", "before", "noon"], answer: "students must register online before noon" },
+      { id: "ws_6", chips: ["the", "workshop", "practical", "very", "was"], answer: "the workshop was very practical" },
+      { id: "ws_7", chips: ["could", "share", "you", "notes", "your", "today"], answer: "could you share your notes today" },
+      { id: "ws_8", chips: ["heavy", "delayed", "traffic", "the", "bus", "morning"], answer: "heavy traffic delayed the morning bus" },
+      { id: "ws_9", chips: ["team", "our", "finished", "ahead", "schedule", "of"], answer: "our team finished ahead of schedule" },
+      { id: "ws_10", chips: ["he", "asked", "clarification", "for", "assignment", "the", "on"], answer: "he asked for clarification on the assignment" }
+    ];
+
+    // ==============================
+    // UI HELPERS & NAVIGATION
+    // ==============================
+    function showView(id, progressPct = 0) {
+      document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+      const el = document.getElementById(id);
+      if (el) el.classList.add("active");
+      document.getElementById("progress-bar").style.width = progressPct + "%";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function stopTimers() {
+      clearInterval(state.timerInterval);
+      clearInterval(state.speakingInterval);
+      stopAudio();
+      document.getElementById("global-timer").style.display = "none";
+      document.getElementById("global-timer").classList.remove("warning");
+    }
+
+    function startTimer(minutes) {
+      stopTimers();
+      state.secondsLeft = minutes * 60;
+      const pill = document.getElementById("global-timer");
+      const display = document.getElementById("timer-display");
+      pill.style.display = "flex";
+      const tick = () => {
+        const m = String(Math.floor(state.secondsLeft / 60)).padStart(2, "0");
+        const s = String(state.secondsLeft % 60).padStart(2, "0");
+        display.textContent = `${m}:${s}`;
+        if (state.secondsLeft <= 60) pill.classList.add("warning");
+        if (state.secondsLeft <= 0) {
+          clearInterval(state.timerInterval);
+          showToast("Time is up! Please submit this section.");
+        } else {
+          state.secondsLeft--;
+        }
+      };
+      tick();
+      state.timerInterval = setInterval(tick, 1000);
+    }
+
+    function goHome() {
+      stopTimers();
+      showView("view-home", 0);
+    }
+
+    function captureName() {
+      const val = document.getElementById("student-name").value.trim();
+      state.studentName = val || "Student";
+    }
+
+    function startFullSimulator() {
+      captureName();
+      state.fullFlow = true;
+      startSection("reading1");
+    }
+
+    function startSection(section) {
+      captureName();
+      if (section === "reading1") { renderReading("reading1"); startTimer(15); showView("view-reading1", 12); }
+      if (section === "reading2A") { renderReading("reading2A"); startTimer(15); showView("view-reading2A", 25); }
+      if (section === "reading2B") { renderReading("reading2B"); startTimer(15); showView("view-reading2B", 25); }
+      if (section === "listening1") { renderListening("listening1"); startTimer(15); showView("view-listening1", 40); }
+      if (section === "listening2A") { renderListening("listening2A"); startTimer(14); showView("view-listening2A", 56); }
+      if (section === "listening2B") { renderListening("listening2B"); startTimer(14); showView("view-listening2B", 56); }
+      if (section === "writing") { renderWriting(); startTimer(23); showView("view-writing", 74); }
+      if (section === "speaking") { renderSpeaking(); startTimer(8); showView("view-speaking", 88); }
+    }
+
+    // ==============================
+    // RENDERERS
+    // ==============================
+    function renderReading(key) {
+      const data = READING_DATA[key];
+      const store = state.answers[key];
+      let html = "";
+
+      // Task 1: Blanks
+      html += `<div class="card"><div class="task-header"><h3>${data.blanksTitle}</h3><p class="muted">Complete each word with the missing letters.</p></div><div class="passage-box">`;
+      data.blanksParagraph.forEach(part => {
+        if (typeof part === "string") {
+          html += part;
+        } else {
+          const val = store.blanks[part.id] || "";
+          html += `<strong>${part.prefix}</strong><input class="blank-input" type="text" value="${escapeHTML(val)}" oninput="state.answers['${key}'].blanks['${part.id}']=this.value" placeholder="___" />`;
+        }
+      });
+      html += `</div></div>`;
+
+      // Task 2: Daily Life
+      html += `<div class="card"><div class="task-header"><h3>${data.dailyTitle}</h3></div>`;
+      data.dailyItems.forEach(block => {
+        html += `<div class="passage-box"><h4>${block.passageTitle}</h4><p>${block.passage}</p></div>`;
+        block.questions.forEach(q => {
+          html += renderMC(key, q, store.mc[q.id]);
+        });
+      });
+      html += `</div>`;
+
+      // Task 3: Academic
+      html += `<div class="card"><div class="task-header"><h3>${data.academicTitle}</h3></div>`;
+      html += `<div class="passage-box"><h4>${data.academicPassageTitle}</h4><p>${data.academicPassage}</p></div>`;
+      data.academicQuestions.forEach(q => {
+        html += renderMC(key, q, store.mc[q.id]);
+      });
+      html += `</div>`;
+
+      document.getElementById(`${key}-container`).innerHTML = html;
+    }
+
+    function renderMC(sectionKey, q, selectedVal) {
+      let out = `<div class="question-card"><div class="question-stem">${q.stem}</div><div class="option-list">`;
+      q.options.forEach((opt, idx) => {
+        const isSel = selectedVal === idx;
+        out += `<label class="option-item ${isSel ? "selected" : ""}">
+          <input type="radio" name="${q.id}" value="${idx}" ${isSel ? "checked" : ""} onchange="selectMC('${sectionKey}','${q.id}',${idx},this)" />
+          <span>${String.fromCharCode(65 + idx)}. ${opt}</span>
+        </label>`;
+      });
+      out += `</div></div>`;
+      return out;
+    }
+
+    function selectMC(sectionKey, qId, idx, inputEl) {
+      if (sectionKey.startsWith("reading")) {
+        state.answers[sectionKey].mc[qId] = idx;
+      } else {
+        state.answers[sectionKey][qId] = idx;
+      }
+      inputEl.closest(".option-list").querySelectorAll(".option-item").forEach(lbl => lbl.classList.remove("selected"));
+      inputEl.closest(".option-item").classList.add("selected");
+    }
+
+    function renderAudioBox(audioId, label) {
+      const hasCustom = !!state.customAudios[audioId];
+      const played = !!state.playedTracks[audioId];
+      return `<div class="audio-box">
+        <div class="audio-info">
+          <div class="audio-title">🎧 ${label}</div>
+          <div class="audio-status" id="astat-${audioId}">
+            ${played ? "Played once (locked)" : hasCustom ? "Ready — Custom MP3/WAV loaded" : "Ready — Repo MP3 (with TTS fallback)"}
+          </div>
+        </div>
+        <button class="btn btn-turquoise btn-sm" id="abtn-${audioId}" ${played ? "disabled" : ""} onclick="playAudio('${audioId}')">
+          ${played ? "✓ Played" : "▶ Play Once"}
+        </button>
+      </div>`;
+    }
+
+    function playAudio(audioId) {
+      if (!audioId || state.playedTracks[audioId]) return;
+      const slot = AUDIO_SLOTS.find(s => s.id === audioId);
+      const btn = document.getElementById(`abtn-${audioId}`);
+      const stat = document.getElementById(`astat-${audioId}`);
+
+      state.playedTracks[audioId] = true;
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Playing...";
+      }
+
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        if (btn) btn.textContent = "✓ Played";
+        if (stat) stat.textContent = "Played once (locked)";
+      };
+
+      const fallbackTTS = () => speakFallback(slot ? slot.text : "", finish);
+      const sources = state.customAudios[audioId]
+        ? [state.customAudios[audioId]]
+        : [...new Set([`${AUDIO_BASE}${audioId}.mp3`, `audio/${audioId}.mp3`])];
+
+      stopAudio();
+      const tryNext = (i) => {
+        if (i >= sources.length) return fallbackTTS();
+        const audio = new Audio(sources[i]);
+        state.currentAudio = audio;
+        let failed = false;
+        const fail = () => {
+          if (failed || state.currentAudio !== audio) return;
+          failed = true;
+          tryNext(i + 1);
+        };
+        audio.onended = finish;
+        audio.onerror = fail;
+        audio.play().catch(fail);
+      };
+      tryNext(0);
+    }
+
+    function stopAudio() {
+      if (state.currentAudio) {
+        const a = state.currentAudio;
+        state.currentAudio = null;
+        a.onended = a.onerror = null;
+        a.pause();
+      }
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    }
+
+    function speakFallback(text, cb) {
+      if ("speechSynthesis" in window && text) {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.94;
+        u.onend = cb;
+        u.onerror = cb;
+        window.speechSynthesis.speak(u);
+      } else {
+        setTimeout(cb, 800);
+      }
+    }
+
+    function renderListening(key) {
+      const blocks = LISTENING_DATA[key];
+      const store = state.answers[key];
+      let html = "";
+      blocks.forEach(block => {
+        html += `<div class="card"><div class="task-header"><h3>${block.title}</h3></div>`;
+        if (block.audio) {
+          html += renderAudioBox(block.audio, block.title);
+        }
+        block.items.forEach(q => {
+          if (q.audio) html += renderAudioBox(q.audio, `Prompt ${q.stem.split(".")[0]}`);
+          html += renderMC(key, q, store[q.id]);
+        });
+        html += `</div>`;
+      });
+      document.getElementById(`${key}-container`).innerHTML = html;
+    }
+
+    function renderWriting() {
+      let html = `<div class="card"><div class="task-header"><h3>Task 1 — Build a Sentence (10 Items)</h3><p class="muted">Click word chips in order to form a correct sentence. Click a placed chip to remove it.</p></div>`;
+      WRITING_SENTENCES.forEach((s, idx) => {
+        const chosen = state.answers.writing.sentences[s.id] || [];
+        html += `<div class="question-card">
+          <div class="question-stem">Item ${idx + 1}</div>
+          <div class="sentence-zone" id="sz-${s.id}">
+            ${chosen.map((w, i) => `<span class="chip placed" onclick="removeChip('${s.id}', ${i})">${w}</span>`).join("")}
+          </div>
+          <div class="chip-pool" id="cp-${s.id}">
+            ${s.chips.map(w => `<span class="chip" onclick="addChip('${s.id}', '${w}')">${w}</span>`).join("")}
+          </div>
+          <button class="btn btn-outline btn-sm" onclick="clearChips('${s.id}')">Clear</button>
+        </div>`;
+      });
+      html += `</div>`;
+
+      html += `<div class="card">
+        <div class="task-header"><h3>Task 2 — Write an Email (7 min)</h3></div>
+        <p class="muted" style="margin-bottom:10px;">Your study group needs to reschedule Friday's meeting because the library room is under repair. Write a concise email (80–120 words) to your group proposing a new time, suggesting a location, and asking them to confirm.</p>
+        <textarea id="w-email" rows="6" oninput="updateWritingCount('email', this.value)" placeholder="Write your email here...">${escapeHTML(state.answers.writing.email)}</textarea>
+        <div class="word-counter"><span id="wc-email" class="wc-warn">0 words</span><span class="muted">Target: 80–120 words</span></div>
+      </div>`;
+
+      html += `<div class="card">
+        <div class="task-header"><h3>Task 3 — Academic Discussion (10 min)</h3></div>
+        <p class="muted" style="margin-bottom:10px;"><strong>Professor prompt:</strong> Should universities require all first-year students to take an introductory course on digital literacy and fact-checking? Explain your opinion and support it with reasons or examples (100+ words).</p>
+        <textarea id="w-disc" rows="7" oninput="updateWritingCount('discussion', this.value)" placeholder="Write your discussion post here...">${escapeHTML(state.answers.writing.discussion)}</textarea>
+        <div class="word-counter"><span id="wc-disc" class="wc-warn">0 words</span><span class="muted">Target: 100+ words</span></div>
+      </div>`;
+
+      document.getElementById("writing-container").innerHTML = html;
+      updateWritingCount("email", state.answers.writing.email);
+      updateWritingCount("discussion", state.answers.writing.discussion);
+    }
+
+    function addChip(sid, word) {
+      if (!state.answers.writing.sentences[sid]) state.answers.writing.sentences[sid] = [];
+      const used = state.answers.writing.sentences[sid].filter(w => w === word).length;
+      const available = WRITING_SENTENCES.find(s => s.id === sid).chips.filter(w => w === word).length;
+      if (used >= available) return;
+      state.answers.writing.sentences[sid].push(word);
+      refreshChips(sid);
+    }
+    function removeChip(sid, idx) {
+      state.answers.writing.sentences[sid].splice(idx, 1);
+      refreshChips(sid);
+    }
+    function clearChips(sid) {
+      state.answers.writing.sentences[sid] = [];
+      refreshChips(sid);
+    }
+    function refreshChips(sid) {
+      const chosen = state.answers.writing.sentences[sid] || [];
+      document.getElementById(`sz-${sid}`).innerHTML = chosen.map((w, i) => `<span class="chip placed" onclick="removeChip('${sid}', ${i})">${w}</span>`).join("");
+    }
+    function escapeHTML(txt) {
+      return String(txt).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    }
+    function countWords(txt) {
+      return txt.trim() ? txt.trim().split(/\s+/).length : 0;
+    }
+    function updateWritingCount(field, val) {
+      state.answers.writing[field] = val;
+      const n = countWords(val);
+      const el = document.getElementById(field === "email" ? "wc-email" : "wc-disc");
+      if (!el) return;
+      el.textContent = `${n} words`;
+      const min = field === "email" ? 80 : 100;
+      el.className = n >= min ? "wc-ok" : "wc-warn";
+    }
+
+    function renderSpeaking() {
+      let html = `<div class="card"><div class="task-header"><h3>Task 1 — Listen and Repeat (7 Sentences)</h3><p class="muted">Play each sentence once and repeat aloud clearly.</p></div>`;
+      for (let i = 1; i <= 7; i++) {
+        html += renderAudioBox(`spk_rep_${i}`, `Sentence ${i} — Repeat aloud after playing`);
+      }
+      html += `</div>`;
+
+      html += `<div class="card"><div class="task-header"><h3>Task 2 — Take an Interview (4 Questions, 45s each)</h3><p class="muted">Play each question once, then start the 45-second speaking countdown.</p></div>`;
+      for (let i = 1; i <= 4; i++) {
+        html += `<div class="question-card">
+          ${renderAudioBox(`spk_int_${i}`, `Interview Question ${i}`)}
+          <div class="speaking-timer">
+            <div><strong style="font-size:14px;">Response Timer (Q${i})</strong><div style="font-size:12px; opacity:0.8;">Speak continuously until timer ends</div></div>
+            <div class="speaking-seconds" id="spk-sec-${i}">45s</div>
+            <button class="btn btn-gold btn-sm" onclick="startSpeakingCountdown(${i}, 45)">▶ Start 45s</button>
+          </div>
+        </div>`;
+      }
+      html += `</div>`;
+      document.getElementById("speaking-container").innerHTML = html;
+    }
+
+    function startSpeakingCountdown(qNum, sec) {
+      clearInterval(state.speakingInterval);
+      let rem = sec;
+      const el = document.getElementById(`spk-sec-${qNum}`);
+      el.textContent = `${rem}s`;
+      state.speakingInterval = setInterval(() => {
+        rem--;
+        el.textContent = `${rem}s`;
+        if (rem <= 0) {
+          clearInterval(state.speakingInterval);
+          el.textContent = "Done";
+          showToast(`Question ${qNum} time finished!`);
+        }
+      }, 1000);
+    }
+
+    // ==============================
+    // SCORING & ROUTING
+    // ==============================
+    function scoreReading(key) {
+      const data = READING_DATA[key];
+      const store = state.answers[key];
+      let correct = 0, total = 0;
+
+      data.blanksParagraph.forEach(p => {
+        if (typeof p === "object") {
+          total++;
+          const user = (store.blanks[p.id] || "").trim().toLowerCase();
+          if (user === p.answer.toLowerCase() || user === (p.prefix + p.answer).toLowerCase()) correct++;
+        }
+      });
+      data.dailyItems.forEach(b => b.questions.forEach(q => { total++; if (store.mc[q.id] === q.answer) correct++; }));
+      data.academicQuestions.forEach(q => { total++; if (store.mc[q.id] === q.answer) correct++; });
+
+      return { correct, total, pct: Math.round((correct / total) * 100) };
+    }
+
+    function scoreListening(key) {
+      const blocks = LISTENING_DATA[key];
+      const store = state.answers[key];
+      let correct = 0, total = 0;
+      blocks.forEach(b => b.items.forEach(q => { total++; if (store[q.id] === q.answer) correct++; }));
+      return { correct, total, pct: Math.round((correct / total) * 100) };
+    }
+
+    function scoreWritingSentences() {
+      let correct = 0;
+      WRITING_SENTENCES.forEach(s => {
+        const user = (state.answers.writing.sentences[s.id] || []).join(" ").trim().toLowerCase();
+        if (user === s.answer.toLowerCase()) correct++;
+      });
+      return { correct, total: WRITING_SENTENCES.length };
+    }
+
+    function finishReading1() {
+      stopTimers();
+      const s = scoreReading("reading1");
+      const hard = s.pct >= 70;
+      state.routes.reading = hard ? "B" : "A";
+      document.getElementById("r1-route-pct").textContent = `${s.pct}%`;
+      document.getElementById("r1-route-raw").textContent = `${s.correct} / ${s.total}`;
+      document.getElementById("r1-route-desc").textContent = hard
+        ? "Great work! You scored ≥ 70% and unlocked Reading Module 2 — Version B (Harder, B2–C1)."
+        : "You scored below 70% and are routed to Reading Module 2 — Version A (Easier, B1–B2 reinforcement).";
+      const btn = document.getElementById("r1-route-primary-btn");
+      btn.textContent = hard ? "Continue to Version B (Harder) →" : "Continue to Version A (Easier) →";
+      btn.onclick = () => startSection(hard ? "reading2B" : "reading2A");
+      showView("view-reading-route", 20);
+    }
+
+    function finishReading2(ver) {
+      state.routes.reading = ver;
+      if (state.fullFlow) startSection("listening1");
+      else showResults();
+    }
+
+    function finishListening1() {
+      stopTimers();
+      const s = scoreListening("listening1");
+      const hard = s.pct >= 70;
+      state.routes.listening = hard ? "B" : "A";
+      document.getElementById("l1-route-pct").textContent = `${s.pct}%`;
+      document.getElementById("l1-route-raw").textContent = `${s.correct} / ${s.total}`;
+      document.getElementById("l1-route-desc").textContent = hard
+        ? "Strong listening! You scored ≥ 70% and unlocked Listening Module 2 — Version B (Harder)."
+        : "You scored below 70% and are routed to Listening Module 2 — Version A (Easier).";
+      const btn = document.getElementById("l1-route-primary-btn");
+      btn.textContent = hard ? "Continue to Version B (Harder) →" : "Continue to Version A (Easier) →";
+      btn.onclick = () => startSection(hard ? "listening2B" : "listening2A");
+      showView("view-listening-route", 48);
+    }
+
+    function finishListening2(ver) {
+      state.routes.listening = ver;
+      if (state.fullFlow) startSection("writing");
+      else showResults();
+    }
+
+    function finishWriting() {
+      if (state.fullFlow) startSection("speaking");
+      else showResults();
+    }
+
+    // ==============================
+    // RESULTS & REPORT
+    // ==============================
+    function showResults() {
+      stopTimers();
+      document.getElementById("res-student-name").textContent = state.studentName || "Student";
+      document.getElementById("res-date").textContent = new Date().toLocaleDateString();
+
+      const r1 = scoreReading("reading1");
+      const r2Key = state.routes.reading === "B" ? "reading2B" : "reading2A";
+      const r2 = scoreReading(r2Key);
+      const l1 = scoreListening("listening1");
+      const l2Key = state.routes.listening === "B" ? "listening2B" : "listening2A";
+      const l2 = scoreListening(l2Key);
+      const ws = scoreWritingSentences();
+
+      const summaryHtml = `
+        <div class="card"><div class="muted">Reading Module 1</div><h2 style="color:var(--navy);">${r1.correct}/${r1.total} (${r1.pct}%)</h2><span class="badge ${r1.pct >= 70 ? "badge-success" : "badge-danger"}">Route: ${state.routes.reading || "—"}</span></div>
+        <div class="card"><div class="muted">Listening Module 1</div><h2 style="color:var(--navy);">${l1.correct}/${l1.total} (${l1.pct}%)</h2><span class="badge ${l1.pct >= 70 ? "badge-success" : "badge-danger"}">Route: ${state.routes.listening || "—"}</span></div>
+        <div class="card"><div class="muted">Writing Build-a-Sentence</div><h2 style="color:var(--navy);">${ws.correct}/${ws.total}</h2><span class="badge badge-turq">Email: ${countWords(state.answers.writing.email)}w • Disc: ${countWords(state.answers.writing.discussion)}w</span></div>
+      `;
+      document.getElementById("results-summary-cards").innerHTML = summaryHtml;
+
+      document.getElementById("results-breakdown").innerHTML = `
+        <table>
+          <thead><tr><th>Section</th><th>Raw Score</th><th>Percentage</th><th>Adaptive Route</th></tr></thead>
+          <tbody>
+            <tr><td>Reading Module 1</td><td>${r1.correct} / ${r1.total}</td><td>${r1.pct}%</td><td>${state.routes.reading ? "→ Version " + state.routes.reading : "Not completed"}</td></tr>
+            <tr><td>Reading Module 2 (${r2Key === "reading2B" ? "B" : "A"})</td><td>${r2.correct} / ${r2.total}</td><td>${r2.pct}%</td><td>—</td></tr>
+            <tr><td>Listening Module 1</td><td>${l1.correct} / ${l1.total}</td><td>${l1.pct}%</td><td>${state.routes.listening ? "→ Version " + state.routes.listening : "Not completed"}</td></tr>
+            <tr><td>Listening Module 2 (${l2Key === "listening2B" ? "B" : "A"})</td><td>${l2.correct} / ${l2.total}</td><td>${l2.pct}%</td><td>—</td></tr>
+            <tr><td>Writing — Build a Sentence</td><td>${ws.correct} / ${ws.total}</td><td>${Math.round((ws.correct / ws.total) * 100)}%</td><td>—</td></tr>
+          </tbody>
+        </table>
+      `;
+
+      document.getElementById("results-open-responses").innerHTML = `
+        <div style="margin-bottom:14px;">
+          <h4 style="color:var(--navy); margin-bottom:4px;">Task 2 — Email Response (${countWords(state.answers.writing.email)} words)</h4>
+          <div class="passage-box" style="margin-bottom:0; white-space:pre-wrap;">${escapeHTML(state.answers.writing.email || "(No response entered)")}</div>
+        </div>
+        <div>
+          <h4 style="color:var(--navy); margin-bottom:4px;">Task 3 — Academic Discussion (${countWords(state.answers.writing.discussion)} words)</h4>
+          <div class="passage-box" style="margin-bottom:0; white-space:pre-wrap;">${escapeHTML(state.answers.writing.discussion || "(No response entered)")}</div>
+        </div>
+      `;
+
+      showView("view-results", 100);
+    }
+
+    function downloadReport() {
+      const r1 = scoreReading("reading1");
+      const l1 = scoreListening("listening1");
+      const ws = scoreWritingSentences();
+      const rv = state.routes.reading === "B" ? "B" : "A";
+      const lv = state.routes.listening === "B" ? "B" : "A";
+      const r2 = scoreReading("reading2" + rv);
+      const l2 = scoreListening("listening2" + lv);
+      const notes = document.getElementById("teacher-notes").value;
+      const text = [
+        "TOEFL iBT 2026 PRACTICE SIMULATOR — SCALEUP ENGLISH SCHOOL",
+        `Student: ${state.studentName || "Student"}`,
+        `Date: ${new Date().toLocaleDateString()}`,
+        "",
+        `Reading M1: ${r1.correct}/${r1.total} (${r1.pct}%) -> Route ${state.routes.reading || "N/A"}`,
+        `Listening M1: ${l1.correct}/${l1.total} (${l1.pct}%) -> Route ${state.routes.listening || "N/A"}`,
+        `Reading M2${rv}: ${r2.correct}/${r2.total} (${r2.pct}%)`,
+        `Listening M2${lv}: ${l2.correct}/${l2.total} (${l2.pct}%)`,
+        `Writing Build-a-Sentence: ${ws.correct}/${ws.total}`,
+        `Writing Email (${countWords(state.answers.writing.email)} words):`,
+        state.answers.writing.email || "(blank)",
+        "",
+        `Writing Discussion (${countWords(state.answers.writing.discussion)} words):`,
+        state.answers.writing.discussion || "(blank)",
+        "",
+        "Teacher Notes:",
+        notes || "(none)"
+      ].join("\n");
+
+      const blob = new Blob([text], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `TOEFL_Report_${(state.studentName || "Student").replace(/\s+/g, "_")}.txt`;
+      a.click();
+    }
+
+    function resetSimulator() {
+      state.playedTracks = {};
+      state.answers = {
+        reading1: { blanks: {}, mc: {} },
+        reading2A: { blanks: {}, mc: {} },
+        reading2B: { blanks: {}, mc: {} },
+        listening1: {},
+        listening2A: {},
+        listening2B: {},
+        writing: { sentences: {}, email: "", discussion: "" }
+      };
+      state.routes = { reading: null, listening: null };
+      state.fullFlow = false;
+      document.getElementById("teacher-notes").value = "";
+      goHome();
+      showToast("Simulator reset for a new attempt.");
+    }
+
+    // ==============================
+    // AUDIO MANAGER MODAL
+    // ==============================
+    function openAudioManager() {
+      const list = document.getElementById("audio-manager-list");
+      list.innerHTML = AUDIO_SLOTS.map(slot => {
+        const loaded = !!state.customAudios[slot.id];
+        return `<div class="audio-row">
+          <div><strong>${slot.label}</strong><div class="muted" style="font-size:11px;">${loaded ? "✓ Custom file loaded" : "Using repo MP3 / TTS fallback"}</div></div>
+          <input type="file" accept="audio/mp3,audio/wav,audio/*" onchange="uploadAudio('${slot.id}', this)" />
+          <button class="btn btn-outline btn-sm" onclick="unlockTrack('${slot.id}')">Unlock</button>
+        </div>`;
+      }).join("");
+      document.getElementById("audio-modal").classList.add("open");
+    }
+
+    function closeAudioManager() {
+      document.getElementById("audio-modal").classList.remove("open");
+    }
+
+    function uploadAudio(slotId, input) {
+      if (input.files && input.files[0]) {
+        state.customAudios[slotId] = URL.createObjectURL(input.files[0]);
+        state.playedTracks[slotId] = false;
+        showToast(`Loaded audio for ${slotId}`);
+        openAudioManager();
+      }
+    }
+
+    function unlockTrack(slotId) {
+      delete state.playedTracks[slotId];
+      const btn = document.getElementById(`abtn-${slotId}`);
+      const stat = document.getElementById(`astat-${slotId}`);
+      if (btn) { btn.disabled = false; btn.textContent = "▶ Play Once"; }
+      if (stat) { stat.textContent = state.customAudios[slotId] ? "Ready — Custom MP3/WAV loaded" : "Ready — Repo MP3 (with TTS fallback)"; }
+      showToast(`Unlocked ${slotId}`);
+    }
+
+    // ==============================
+    // GLOBAL ERROR OVERLAY (DIAGNÓSTICO)
+    // ==============================
+    function showErrorBanner(title, detail) {
+      let banner = document.getElementById("debug-error-banner");
+      if (!banner) {
+        banner = document.createElement("div");
+        banner.id = "debug-error-banner";
+        banner.style.cssText = "position:fixed;left:12px;right:12px;bottom:12px;z-index:9999;background:#b42318;color:#fff;padding:12px 14px;border-radius:10px;font-size:12px;font-family:monospace;box-shadow:0 8px 24px rgba(0,0,0,0.35);white-space:pre-wrap;max-height:40vh;overflow:auto;";
+        document.body.appendChild(banner);
+      }
+      banner.textContent = title + "\n" + detail;
+    }
+
+    window.addEventListener("error", (e) => {
+      showErrorBanner("JS Error:", `${e.message}\nLine: ${e.lineno}, Col: ${e.colno}`);
+    });
+
+    window.addEventListener("unhandledrejection", (e) => {
+      showErrorBanner("Unhandled Promise Rejection:", String(e.reason));
+    });
+  </script>
+</body>
+</html>
+
