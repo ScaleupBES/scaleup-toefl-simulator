@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TOEFL iBT 2026 Practice Simulator — Scaleup English School</title>
+  <style>
+    :root {
+      --navy: #14284B;
+      --navy-mid: #1F3A5F;
+      --gold: #C79A3B;
+      --gold-light: #f4e6c3;
+      --turquoise: #2A7F8E;
+      --turquoise-light: #e0f2f4;
+      --cream: #FDF6F1;
+      --white: #FFFFFF;
+      --text: #1b2430;
+      --muted: #5a6577;
+      --border: #d9dee7;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --success: #067647;
+      --success-bg: #ecfdf3;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(20, 40, 75, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--cream);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--white);
+      padding: 12px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 4px 14px rgba(20, 40, 75, 0.18);
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--gold); color: var(--navy); font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .brand-text h1 { font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .brand-text span { font-size: 11px; color: var(--gold-light); display: block; }
+    .topbar-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .timer-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 6px 14px; border-radius: 999px;
+      font-variant-numeric: tabular-nums; font-weight: 700; font-size: 14px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .timer-pill.warning { background: var(--danger); border-color: #fecdca; }
+    .progress-wrap {
+      width: 100%; max-width: 1120px; margin: 8px auto 0;
+      height: 5px; background: rgba(255,255,255,0.2); border-radius: 999px; overflow: hidden;
+    }
+    .progress-bar { height: 100%; background: var(--gold); width: 0%; transition: width 0.35s ease; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 10px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: var(--white); }
+    .btn-gold { background: var(--gold); color: var(--navy); }
+    .btn-turquoise { background: var(--turquoise); color: var(--white); }
+    .btn-outline { background: var(--white); color: var(--navy); border: 1.5px solid var(--border); }
+    .btn-ghost-light {
+      background: rgba(255,255,255,0.14); color: var(--white);
+      border: 1px solid rgba(255,255,255,0.28); padding: 7px 12px; font-size: 13px;
+    }
+    .btn-sm { padding: 6px 12px; font-size: 12px; border-radius: 8px; }
+
+    main { flex: 1; width: 100%; max-width: 1040px; margin: 24px auto 48px; padding: 0 18px; }
+    .card {
+      background: var(--white); border-radius: var(--radius); padding: 24px;
+      box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px;
+    }
+    .hero {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 65%, var(--turquoise) 100%);
+      color: var(--white); border-radius: 18px; padding: 32px 28px; margin-bottom: 22px; box-shadow: var(--shadow);
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(199, 154, 59, 0.25); border: 1px solid var(--gold);
+      color: var(--gold-light); font-size: 12px; font-weight: 700; padding: 4px 12px;
+      border-radius: 999px; margin-bottom: 12px;
+    }
+    .hero h2 { font-size: 28px; margin-bottom: 8px; line-height: 1.2; }
+    .hero p { opacity: 0.92; max-width: 720px; font-size: 15px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+
+    .section-title {
+      font-size: 20px; font-weight: 800; color: var(--navy); margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 9px;
+      border-radius: 999px; text-transform: uppercase;
+    }
+    .badge-navy { background: var(--navy); color: var(--white); }
+    .badge-gold { background: var(--gold-light); color: #7c5b16; border: 1px solid #e6cb8a; }
+    .badge-turq { background: var(--turquoise-light); color: #195661; border: 1px solid #b8e0e5; }
+    .badge-success { background: var(--success-bg); color: var(--success); border: 1px solid #abefc6; }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecdca; }
+
+    .muted { color: var(--muted); font-size: 14px; }
+    label.field-label { display: block; font-weight: 700; font-size: 13px; color: var(--navy); margin-bottom: 6px; }
+    input[type="text"], textarea, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border); border-radius: 10px;
+      font-family: inherit; font-size: 14px; color: var(--text); background: var(--white);
+    }
+
+    .task-header { border-left: 5px solid var(--gold); padding-left: 14px; margin-bottom: 16px; }
+    .task-header h3 { color: var(--navy); font-size: 17px; }
+    .passage-box {
+      background: #f9f6f2; border: 1px solid #e7dfd5; border-radius: 12px;
+      padding: 18px; margin-bottom: 18px; font-size: 15px; line-height: 1.7;
+    }
+    .passage-box h4 { color: var(--navy); margin-bottom: 8px; font-size: 15px; text-transform: uppercase; }
+    .blank-input {
+      width: 108px !important; display: inline-block; padding: 3px 8px !important;
+      margin: 0 2px; border-radius: 6px !important; font-weight: 600;
+      color: var(--navy) !important; border-color: var(--turquoise) !important;
+    }
+
+    .question-card { border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; background: var(--white); }
+    .question-stem { font-weight: 700; color: var(--navy); margin-bottom: 10px; font-size: 15px; }
+    .option-list { display: flex; flex-direction: column; gap: 8px; }
+    .option-item {
+      display: flex; align-items: flex-start; gap: 10px; padding: 10px 12px;
+      border: 1.5px solid var(--border); border-radius: 10px; cursor: pointer; font-size: 14px;
+    }
+    .option-item.selected { border-color: var(--navy); background: #eef3f9; font-weight: 600; }
+    .option-item input { margin-top: 3px; accent-color: var(--navy); }
+
+    .audio-box {
+      background: var(--turquoise-light); border: 1px solid #b8e0e5; border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 14px; display: flex; align-items: center;
+      justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .audio-title { font-weight: 700; color: var(--navy); font-size: 14px; }
+    .audio-status { font-size: 12px; color: #195661; }
+
+    .sentence-zone {
+      min-height: 52px; border: 2px dashed var(--turquoise); background: #f5fbfc;
+      border-radius: 10px; padding: 10px; display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;
+    }
+    .chip-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+    .chip {
+      padding: 7px 13px; border-radius: 999px; border: 1.5px solid var(--navy);
+      background: var(--white); color: var(--navy); font-size: 14px; font-weight: 600; cursor: pointer;
+    }
+    .chip.placed { background: var(--navy); color: var(--white); }
+
+    .word-counter { display: flex; justify-content: space-between; margin-top: 8px; font-size: 13px; font-weight: 700; }
+    .wc-ok { color: var(--success); }
+    .wc-warn { color: #b54708; }
+
+    .speaking-timer {
+      background: var(--navy); color: var(--white); border-radius: 12px;
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px;
+    }
+    .speaking-seconds { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--gold); }
+
+    .routing-box { text-align: center; padding: 28px 20px; }
+    .score-circle {
+      width: 112px; height: 112px; border-radius: 50%; background: var(--navy); color: var(--gold);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      margin: 0 auto 16px; border: 5px solid var(--gold);
+    }
+    .score-circle strong { font-size: 28px; line-height: 1; }
+    .score-circle span { font-size: 11px; color: var(--white); margin-top: 4px; }
+
+    .section-nav { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(20, 40, 75, 0.58);
+      display: none; align-items: center; justify-content: center; z-index: 100; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 16px; max-width: 780px; width: 100%;
+      max-height: 88vh; overflow-y: auto; padding: 22px;
+    }
+    .modal-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .audio-row {
+      display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 10px;
+      align-items: center; padding: 10px 0; border-bottom: 1px solid #eef1f5; font-size: 13px;
+    }
+    @media (max-width: 640px) { .audio-row { grid-template-columns: 1fr; } }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+    th { background: #f4f6fa; color: var(--navy); font-weight: 700; font-size: 12px; text-transform: uppercase; }
+
+    .toast {
+      position: fixed; bottom: 20px; right: 20px; background: var(--navy); color: var(--white);
+      padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600; display: none; z-index: 200;
+    }
+    .toast.show { display: block; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    footer {
+      text-align: center; padding: 18px; font-size: 12px; color: var(--muted);
+      border-top: 1px solid var(--border); background: var(--white);
+    }
+
+    @media print {
+      .topbar, .section-nav, .no-print, footer { display: none !important; }
+      body { background: #fff; }
+      .view { display: none !important; }
+      #view-results { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">SE</div>
+        <div class="brand-text">
+          <h1>TOEFL iBT 2026 Practice Simulator</h1>
+          <span>Scaleup English School • Local Audio Mode</span>
+        </div>
+      </div>
+      <div class="topbar-controls">
+        <div id="global-timer" class="timer-pill" style="display:none;">
+          <span>⏱</span><span id="timer-display">15:00</span>
+        </div>
+        <button class="btn btn-ghost-light no-print" type="button" onclick="openAudioManager()">🎧 Audio Manager</button>
+        <button class="btn btn-ghost-light no-print" type="button" onclick="goHome()">🏠 Home</button>
+      </div>
+    </div>
+    <div class="progress-wrap"><div id="progress-bar" class="progress-bar"></div></div>
+  </header>
+
+  <main>
+    <section id="view-home" class="view active">
+      <div class="hero">
+        <span class="hero-tag">B2 DIAGNOSTIC &amp; TRAINING • 2026 FORMAT</span>
+        <h2>Complete Offline-Friendly TOEFL iBT Simulator</h2>
+        <p>Original ETS-style practice across Reading, Listening, Writing, and Speaking with local browser audio uploads, single-play locks, adaptive routing (≥ 70% to Version B), and a teacher report dashboard.</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="section-title">Student Setup</div>
+          <p class="muted" style="margin-bottom:14px;">Enter the student's name for the report.</p>
+          <label class="field-label" for="student-name">Student Name</label>
+          <input type="text" id="student-name" placeholder="e.g., Carlos Mendoza" />
+          <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+            <button class="btn btn-gold" type="button" onclick="startFullSimulator()">▶ Start Full Simulator</button>
+            <button class="btn btn-outline" type="button" onclick="openAudioManager()">🎧 Upload Audios (.mp3/.wav)</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="section-title">Simulator Rules</div>
+          <ul style="padding-left:18px; font-size:14px; line-height:1.75;">
+            <li><strong>Local-only audio:</strong> Upload files in Audio Manager per session; browser TTS is used as fallback.</li>
+            <li><strong>Single-play audio:</strong> Listening &amp; Speaking tracks lock after 1 play.</li>
+            <li><strong>Adaptive routing:</strong> ≥ 70% on Module 1 routes to Version B (Harder); &lt; 70% to Version A (Easier).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-title">Practice Individual Section</div>
+        <div class="grid-3" style="margin-top:12px;">
+          <button class="btn btn-outline" type="button" onclick="startSection('reading1')">📖 Reading Mod 1 (15m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('reading2A')">📖 Reading Mod 2A (15m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('reading2B')">📖 Reading Mod 2B (15m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('listening1')">🎧 Listening Mod 1 (15m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('listening2A')">🎧 Listening Mod 2A (14m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('listening2B')">🎧 Listening Mod 2B (14m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('writing')">✍️ Writing (23m)</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('speaking')">🎤 Speaking (8m)</button>
+          <button class="btn btn-turquoise" type="button" onclick="showResults()">📊 Results Dashboard</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reading1" class="view">
+      <div class="card"><div class="section-title">Reading Module 1 <span class="badge badge-navy">15 min • 22 Items</span></div></div>
+      <div id="reading1-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="finishReading1()">Submit Reading Module 1 →</button>
+      </div>
+    </section>
+
+    <section id="view-reading-route" class="view">
+      <div class="card routing-box">
+        <div class="score-circle"><strong id="r1-route-pct">0%</strong><span id="r1-route-raw">0 / 22</span></div>
+        <h2 style="color:var(--navy); margin-bottom:8px;">Reading Module 1 Complete</h2>
+        <p id="r1-route-desc" class="muted" style="max-width:540px; margin:0 auto 20px;"></p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" type="button" id="r1-route-primary-btn">Continue →</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('reading2A')">Override: Version A</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('reading2B')">Override: Version B</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-reading2A" class="view">
+      <div class="card"><div class="section-title">Reading Module 2A (Easier) <span class="badge badge-turq">15 min • 10 Items</span></div></div>
+      <div id="reading2A-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" type="button" onclick="finishReading2('A')">Submit Reading Module 2A →</button>
+      </div>
+    </section>
+
+    <section id="view-reading2B" class="view">
+      <div class="card"><div class="section-title">Reading Module 2B (Harder) <span class="badge badge-gold">15 min • 10 Items</span></div></div>
+      <div id="reading2B-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" type="button" onclick="finishReading2('B')">Submit Reading Module 2B →</button>
+      </div>
+    </section>
+
+    <section id="view-listening1" class="view">
+      <div class="card"><div class="section-title">Listening Module 1 <span class="badge badge-navy">15 min • 20 Items</span></div></div>
+      <div id="listening1-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Cancel</button>
+        <button class="btn btn-primary" type="button" onclick="finishListening1()">Submit Listening Module 1 →</button>
+      </div>
+    </section>
+
+    <section id="view-listening-route" class="view">
+      <div class="card routing-box">
+        <div class="score-circle"><strong id="l1-route-pct">0%</strong><span id="l1-route-raw">0 / 20</span></div>
+        <h2 style="color:var(--navy); margin-bottom:8px;">Listening Module 1 Complete</h2>
+        <p id="l1-route-desc" class="muted" style="max-width:540px; margin:0 auto 20px;"></p>
+        <div style="display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-gold" type="button" id="l1-route-primary-btn">Continue →</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('listening2A')">Override: Version A</button>
+          <button class="btn btn-outline" type="button" onclick="startSection('listening2B')">Override: Version B</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-listening2A" class="view">
+      <div class="card"><div class="section-title">Listening Module 2A (Easier) <span class="badge badge-turq">14 min • 12 Items</span></div></div>
+      <div id="listening2A-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" type="button" onclick="finishListening2('A')">Submit Listening Module 2A →</button>
+      </div>
+    </section>
+
+    <section id="view-listening2B" class="view">
+      <div class="card"><div class="section-title">Listening Module 2B (Harder) <span class="badge badge-gold">14 min • 12 Items</span></div></div>
+      <div id="listening2B-container"></div>
+      <div class="section-nav">
+        <button class="btn btn-outline" type="button" onclick="goHome()">Home</button>
+        <button class="btn btn-primary" type="button" onclick="finishListening2('B')">Submit Listening Module 2B →</button>
+      </div>
+    </section>
+
+    <section id="view-writing" class="view">
+      <div cl
